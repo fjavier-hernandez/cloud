@@ -8,6 +8,8 @@ status: new
 
 El jueves 26 de noviembre de 2026, de 9:30 a 12:30, se juega la clasificación virtual del AWS GameDay. En el instituto salen dos equipos: **IESMADAWS**, de Desarrollo de Aplicaciones Web (DAW), con cuatro personas, e **IESMAWSMIR**, de Sistemas Microinformáticos y Redes (SMR), con dos. Esta página es la preparación de ese día. Quien todavía no ha cursado Amazon Web Services (AWS) puede seguirla igual: con ella basta.
 
+Esta página es la guía de la clasificación virtual del 26 de noviembre. Para la final presencial del 17 de diciembre en el CIPFP Mislata tienes la [preparación para la final](preparacion-final.md), pensada para los días que quedan, y una [chuleta](chuleta.md) para estudiar y, si la organización lo permite, llevar en papel. La chuleta también está en [PDF de dos caras](chuleta-aws-gameday-2026.pdf).
+
 Los vídeos del canal [Profe Santos Cloud](https://www.youtube.com/@ProfeSantosCloud) acompañan la lectura. Si la lees la tarde anterior, empieza por los [vídeos](#videos-de-apoyo) y sigue por el rol que te toque. Si la abres el jueves, entra por [los diez primeros minutos](#los-diez-primeros-minutos) y ten a mano la [tabla](#si-te-piden-esto-mira-aqui). Para llevarla en papel, imprime esta página o guárdala como PDF.
 
 ## Qué es un GameDay y cómo se juega
