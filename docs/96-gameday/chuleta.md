@@ -11,7 +11,7 @@ PDF de dos caras A4: [chuleta-aws-gameday-2026.pdf](chuleta-aws-gameday-2026.pdf
 ## Cara A: orden de ataque y síntomas
 
 1. Región `us-east-1`. Pulsa **Listo** y lee qué piden (nombre, ID o ARN, Amazon Resource Name).
-2. Preguntas de quiz primero: respóndelas con lo que hay dentro del bucket.
+2. Preguntas de quiz primero: respóndelas con lo que hay dentro del bucket (cubo).
 3. Rol comprometido en S3 (Simple Storage Service): bloquéalo el primero, porque cada minuto sin bloquearlo resta puntos.
 4. Retos de un comando (Object Lock, bloqueo de objetos, o una restauración) y comprobaciones que tardan un minuto: lánzalos y sigue con otro.
 5. Sigue con los retos de redes y el resto, de menos a más pasos. Si te atascas, pasa al siguiente y vuelve.

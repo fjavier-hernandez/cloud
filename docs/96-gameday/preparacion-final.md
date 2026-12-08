@@ -14,7 +14,7 @@ Esta guía es para practicar en casa. El 17 de diciembre trabajaréis en las cue
 2. **Skill Builder.** Lo que el lab no permite se practica en laboratorios guiados de Skill Builder, que no son el enunciado del evento. El enlace va en cada reto. La suscripción de 12 meses se activa desde Academy, también en [Acceso](../00-acceso/acceso.md#skill-builder). Si no está activa, esos laboratorios piden pago.
 3. **Solo la receta.** IPAM, PrivateLink con CIDR (rango de direcciones) solapado y el bypass de Object Lock no tienen un laboratorio que encaje: estudia los pasos de más abajo.
 
-Cuando estés en la consola, pulsa **Listo** antes de actuar: el enunciado dice si piden nombre, ID o ARN (Amazon Resource Name). Las preguntas de quiz se responden primero y con lo que hay dentro del bucket (reto 1.10). El rol comprometido va el primero: cada minuto sin bloquearlo resta puntos.
+Cuando estés en la consola, pulsa **Listo** antes de actuar: el enunciado dice si piden nombre, ID o ARN (Amazon Resource Name). Las preguntas de quiz se responden primero y con lo que hay dentro del bucket (cubo; reto 1.10). El rol comprometido va el primero: cada minuto sin bloquearlo resta puntos.
 
 ## 1. Retos del 26 de noviembre
 
