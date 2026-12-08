@@ -12,33 +12,33 @@ Esta guía es para practicar en casa. El 17 de diciembre trabajaréis en las cue
 
 1. **Learner Lab.** Entra desde [Acceso](../00-acceso/acceso.md): Start Lab, espera el círculo verde y abre la consola en `us-east-1`. Usa CloudShell (icono `>_`); no hace falta instalar la CLI (interfaz de línea de comandos). Si la quieres en tu equipo, mira [CLI en Academy](https://www.youtube.com/watch?v=SU2msqkU7hQ). Las claves de AWS Details caducan al cerrar el lab: copia el bloque entero, con el *session token*, en `~/.aws/credentials`.
 2. **Skill Builder.** Lo que el lab no permite se practica en laboratorios guiados de Skill Builder, que no son el enunciado del evento. El enlace va en cada reto. La suscripción de 12 meses se activa desde Academy, también en [Acceso](../00-acceso/acceso.md#skill-builder). Si no está activa, esos laboratorios piden pago.
-3. **Solo la receta.** IPAM, PrivateLink con CIDR (rango de direcciones) solapado y el bypass de Object Lock no tienen un laboratorio que encaje: estudia los pasos de más abajo.
+3. **Solo la receta.** IPAM, PrivateLink con CIDR (rango de direcciones) solapado y el bypass de Object Lock (bloqueo de objetos) no tienen un laboratorio que encaje: estudia los pasos de más abajo.
 
 Cuando estés en la consola, pulsa **Listo** antes de actuar: el enunciado dice si piden nombre, ID o ARN (Amazon Resource Name). Las preguntas de quiz se responden primero y con lo que hay dentro del bucket (cubo; reto 1.10). El rol comprometido va el primero: cada minuto sin bloquearlo resta puntos.
 
 ## 1. Retos del 26 de noviembre
 
-### 1.1 IPAM (IP Address Manager), grupos de direcciones
+### 1.1 IPAM (IP Address Manager), pools (grupos) de direcciones
 
-IPAM reparte los rangos de direcciones de tus VPC (Virtual Private Cloud). Lo que se entrega es el ID del grupo superior. En el Learner Lab no está disponible: estúdialo con la receta de este apartado.
+IPAM reparte los rangos de direcciones de tus VPC (Virtual Private Cloud). Lo que se entrega es el ID del pool superior. En el Learner Lab no está disponible: estúdialo con la receta de este apartado.
 
-**Qué piden:** planificar `10.0.0.0/8` en `us-east-1` para producción, no producción y servicios compartidos. Entrega: el ID del grupo (pool) superior, con **Enviar**.
+**Qué piden:** planificar `10.0.0.0/8` en `us-east-1` para producción, no producción y servicios compartidos. Entrega: el ID del pool superior, con **Enviar**.
 
-![Grupos de IPAM: superior 10.0.0.0/8, regional 10.0.0.0/15 y tres grupos hijos con sus máscaras](img/gameday-ipam-pools.svg){ width="800" }
+![Pools de IPAM: superior 10.0.0.0/8, regional 10.0.0.0/15 y tres pools hijos con sus máscaras](img/gameday-ipam-pools.svg){ width="800" }
 
 **Pasos:**
 
 1. VPC (Virtual Private Cloud), **IPAM**, **Create IPAM**. Es IPAM, no IAM (Identity and Access Management, gestión de identidades y accesos). Región `us-east-1`.
-2. Ámbito privado, **Create pool**: grupo superior, sin locale (región). **Provision CIDR** (rango de direcciones) `10.0.0.0/8`.
-3. Grupo regional, origen el superior, locale (región) `us-east-1`. Si el enunciado pide un 35 % de crecimiento sobre 65 536 direcciones, no cabe en una `/16`: usa `10.0.0.0/15`.
-4. Tres grupos hijos del regional: producción `/19`, no producción `/19`, servicios compartidos `/22`.
+2. Scope (ámbito) privado, **Create pool**: pool superior, sin locale (región). **Provision CIDR** (rango de direcciones) `10.0.0.0/8`.
+3. Pool regional, origen el pool superior, locale (región) `us-east-1`. Si el enunciado pide un 35 % de crecimiento sobre 65 536 direcciones, no cabe en una `/16`: usa `10.0.0.0/15`.
+4. Tres pools hijos del pool regional: producción `/19`, no producción `/19`, servicios compartidos `/22`.
 5. Reglas de asignación (la máscara mínima es la red más grande):
     - producción y no producción: mínima 23, predeterminada 24, máxima 25.
     - servicios compartidos: mínima 24, predeterminada 25, máxima 27.
-6. **Provision CIDR** en cada hijo con **Netmask length**, sin escribir la dirección a mano.
-7. Copia el ID `ipam-pool-…` del grupo superior y pégalo en el campo.
+6. **Provision CIDR** en cada pool hijo con **Netmask length**, sin escribir la dirección a mano.
+7. Copia el ID `ipam-pool-…` del pool superior y pégalo en el campo.
 
-**Cómo comprobar:** los cinco grupos en estado *Provisioned*; los tamaños de los hijos son `/19`, `/19` y `/22`.
+**Cómo comprobar:** los cinco pools en estado *Provisioned*; los tamaños de los pools hijos son `/19`, `/19` y `/22`.
 
 **Enlaces:**
 
@@ -50,17 +50,17 @@ IPAM reparte los rangos de direcciones de tus VPC (Virtual Private Cloud). Lo qu
 
 CloudFormation monta la red a partir de una plantilla. Si la pila falla, el motivo está en Events: se borra y se vuelve a crear con tus ID. En el Learner Lab puedes practicar CloudFormation, pero no la pila del evento, que depende de IPAM. Hay un laboratorio guiado en Skill Builder, que no es el enunciado del evento: [Introduction to AWS CloudFormation](https://skillbuilder.aws/learn/D29H5HEJFM/introduction-to-aws-cloudformation/485ZYHEYK2).
 
-**Qué piden:** crear la red básica con una pila de CloudFormation que usa los ID de tus grupos de IPAM.
+**Qué piden:** crear la red básica con una pila de CloudFormation que usa los ID de tus pools de IPAM.
 
 **Pasos:**
 
 1. Botón **Crear pila de CloudFormation** del panel del reto.
 2. Nombre de la pila: `red-basica`.
-3. Pega los ID de **tus** grupos, copiados del IPAM. No uses los de una guía o de una foto.
+3. Pega los ID de **tus** pools, copiados del IPAM. No uses los de una guía o de una foto.
 4. Marca la casilla de que CloudFormation puede crear recursos de IAM.
 5. Crea la pila y espera.
 6. Si sale `CREATE_FAILED`: pestaña **Events**, primera fila en rojo (por ejemplo `rNonProdVPC`), lee el motivo.
-7. Comprueba en IPAM que el CIDR de ese grupo está en *Provisioned* y que el ID es el correcto.
+7. Comprueba en IPAM que el CIDR de ese pool está en *Provisioned* y que el ID es el correcto.
 8. **Delete** de la pila fallida y vuelve a crearla.
 
 **Cómo comprobar:** estado `CREATE_COMPLETE` y tres VPC nuevas (producción, no producción y servicios compartidos).
@@ -70,19 +70,19 @@ CloudFormation monta la red a partir de una plantilla. Si la pila falla, el moti
 - Vídeo Santos: [Cloudformation 101](https://www.youtube.com/watch?v=Ff1lzmHuW_M)
 - Documentación: [Solución de problemas de CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html)
 
-### 1.3 Transit Gateway con dos tablas y salida centralizada
+### 1.3 Transit Gateway con dos route tables y salida centralizada
 
-El Transit Gateway une varias VPC. Con dos tablas de rutas, todo el tráfico a Internet sale por servicios compartidos. En el Learner Lab no está disponible. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Comparing VPC Peering and Transit Gateway](https://skillbuilder.aws/learn/TN32W85EET/comparing-amazon-virtual-private-cloud-vpc-peering-and-aws-transit-gateway/PW3BB44R1V).
+El Transit Gateway une varias VPC. Con dos route tables (tablas de rutas), todo el tráfico a Internet sale por servicios compartidos. En el Learner Lab no está disponible. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Comparing VPC Peering and Transit Gateway](https://skillbuilder.aws/learn/TN32W85EET/comparing-amazon-virtual-private-cloud-vpc-peering-and-aws-transit-gateway/PW3BB44R1V).
 
-**Qué piden:** unir las tres VPC con un Transit Gateway (TGW). Las instancias de las subredes privadas de servicios compartidos salen por su NAT (Network Address Translation, traducción de direcciones). Todo el tráfico a Internet de producción y no producción sale por servicios compartidos. Subredes, tablas y puertas ya las crea la pila: solo faltan rutas.
+**Qué piden:** unir las tres VPC con un Transit Gateway (TGW). Las instancias de las subredes privadas de servicios compartidos salen por su NAT (Network Address Translation, traducción de direcciones). Todo el tráfico a Internet de producción y no producción sale por servicios compartidos. Subredes, route tables y puertas ya las crea la pila: solo faltan rutas.
 
-![Transit Gateway con tabla de spokes y tabla shared, y salida a Internet por NAT e Internet Gateway de servicios compartidos](img/gameday-tgw-dos-tablas.svg){ width="800" }
+![Transit Gateway con route table de spokes y route table shared, y salida a Internet por NAT e Internet Gateway de servicios compartidos](img/gameday-tgw-dos-tablas.svg){ width="800" }
 
 **Pasos:**
 
 1. VPC, **Transit Gateways**: crea el Transit Gateway si no existe.
 2. Crea tres *attachments* de tipo VPC: `att-shared`, `att-prod` y `att-nonprod`. Selecciona las subredes TGW de cada VPC, no otras.
-3. Crea **dos** tablas de rutas del Transit Gateway: `rt-spokes` y `rt-shared`. Con una sola, la ruta `0.0.0.0/0` provoca un bucle.
+3. Crea **dos** route tables del Transit Gateway: `rt-spokes` y `rt-shared`. Con una sola, la ruta `0.0.0.0/0` provoca un bucle.
 4. `rt-spokes`:
     - Associations: `att-prod` y `att-nonprod`.
     - Propagations: las tres.
@@ -91,11 +91,11 @@ El Transit Gateway une varias VPC. Con dos tablas de rutas, todo el tráfico a I
     - Associations: solo `att-shared`.
     - Propagations: `att-prod` y `att-nonprod`.
     - Sin `0.0.0.0/0`.
-6. Tablas de las VPC de servicios compartidos:
+6. Route tables de las VPC de servicios compartidos:
     - privadas: `0.0.0.0/0` hacia la NAT de su zona.
-    - **Public RT** (tabla de rutas pública): `0.0.0.0/0` hacia el Internet Gateway (IGW) y `10.0.0.0/8` hacia el Transit Gateway.
+    - **Public RT** (route table pública): `0.0.0.0/0` hacia el Internet Gateway (IGW) y `10.0.0.0/8` hacia el Transit Gateway.
     - subredes TGW: `0.0.0.0/0` hacia la NAT de su zona (mira antes si la pila ya lo trae).
-7. Tablas de producción y no producción: `0.0.0.0/0` hacia el Transit Gateway y `10.0.0.0/8` hacia el Transit Gateway.
+7. Route tables de producción y no producción: `0.0.0.0/0` hacia el Transit Gateway y `10.0.0.0/8` hacia el Transit Gateway.
 
 **Cómo comprobar:**
 
@@ -245,13 +245,13 @@ El bucket seguro se protege igual: un Deny solo a ese rol, comprobando que el as
 
 ### 1.7 Trash the Tainted Bucket: borrar un bucket con Object Lock
 
-Object Lock en modo GOVERNANCE impide un borrado normal. Hay que saltarse la retención y luego borrar el bucket. No está confirmado que esto funcione en el Learner Lab. En Skill Builder hay un curso teórico, que no es el enunciado del evento: [S3 Business Continuity and Disaster Recovery](https://skillbuilder.aws/learn/PS5FF6JM8X/amazon-simple-storage-service-amazon-s3-business-continuity-and-disaster-recovery/YVFDT8PZ8W). Estudia el bypass de GOVERNANCE con la receta de este apartado.
+Object Lock en modo GOVERNANCE impide un borrado normal. Hay que saltarse la retention (retención) y luego borrar el bucket. No está confirmado que esto funcione en el Learner Lab. En Skill Builder hay un curso teórico, que no es el enunciado del evento: [S3 Business Continuity and Disaster Recovery](https://skillbuilder.aws/learn/PS5FF6JM8X/amazon-simple-storage-service-amazon-s3-business-continuity-and-disaster-recovery/YVFDT8PZ8W). Estudia el bypass de GOVERNANCE con la receta de este apartado.
 
-**Qué piden:** eliminar del todo `unicorn-crew-<ACCOUNT_ID>`, que tiene Object Lock (bloqueo de objetos) en modo GOVERNANCE. Un `delete` normal falla. El sistema comprueba el resultado cada minuto, no hace falta pulsar nada.
+**Qué piden:** eliminar del todo `unicorn-crew-<ACCOUNT_ID>`, que tiene Object Lock en modo GOVERNANCE. Un `delete` normal falla. El sistema comprueba el resultado cada minuto, no hace falta pulsar nada.
 
 **Pasos:**
 
-1. En CloudShell, borra las versiones saltando la retención y borra el bucket. Usa el mismo `<ACCOUNT_ID>` de los retos anteriores:
+1. En CloudShell, borra las versiones saltando la retention y borra el bucket. Usa el mismo `<ACCOUNT_ID>` de los retos anteriores:
 
     ```bash
     python3 -c "
@@ -287,16 +287,16 @@ Si dos VPC tienen el mismo CIDR, un peering no sirve. PrivateLink publica el ser
 1. EC2 (Elastic Compute Cloud), **Load Balancers**, **Create**: tipo Network Load Balancer (NLB) en la VPC de Mystique, nombre `mystique-nlb`.
 2. Listener TCP 80. Grupo de destino de tipo ALB (Application Load Balancer), con el ALB de Mystique como destino. Espera a que salga *healthy*.
 3. VPC, **Endpoint services**, **Create**: elige ese NLB y marca **Acceptance required**. Copia el *Service name*.
-4. VPC, **Endpoints**, **Create**: tipo servicio, pega el *Service name* y **Verify**. VPC de producción, subredes privadas. Si la consola se queda bloqueada, usa la CLI. Cambia `<VPC_PROD>` por el ID de la VPC de producción, `<SERVICE_NAME>` por el nombre del servicio que has copiado, `<SUBNET_1>` y `<SUBNET_2>` por los ID de las subredes privadas de producción y `<SG_ENDPOINT>` por el ID del grupo de seguridad del endpoint:
+4. VPC, **Endpoints**, **Create**: tipo servicio, pega el *Service name* y **Verify**. VPC de producción, subredes privadas. Si la consola se queda bloqueada, usa la CLI. Cambia `<VPC_PROD>` por el ID de la VPC de producción, `<SERVICE_NAME>` por el nombre del servicio que has copiado, `<SUBNET_1>` y `<SUBNET_2>` por los ID de las subredes privadas de producción y `<SG_ENDPOINT>` por el ID del security group (grupo de seguridad) del endpoint:
 
     ```bash
     aws ec2 create-vpc-endpoint --vpc-endpoint-type Interface --vpc-id <VPC_PROD> --service-name <SERVICE_NAME> --subnet-ids <SUBNET_1> <SUBNET_2> --security-group-ids <SG_ENDPOINT>
     ```
 
-5. Grupo de seguridad (SG) del endpoint: entrada TCP 80 desde `10.0.0.0/8`.
+5. Security group (SG) del endpoint: entrada TCP 80 desde `10.0.0.0/8`.
 6. Endpoint service, **Endpoint connections**: **Accept** la conexión. El endpoint pasa de `pendingAcceptance` a `available`.
 7. Endpoint, **Details**, **DNS names** (nombres de dominio): copia el primero. Ese nombre es el `<DNS_DEL_ENDPOINT>` de la entrega: `http://<DNS_DEL_ENDPOINT>:80`.
-8. Si no valida, revisa por orden: destinos *healthy* del NLB, SG del endpoint con el puerto 80, conexión aceptada. Último ajuste, solo si el NLB tiene grupo de seguridad. Cambia `<NLB_ARN>` por el ARN del NLB y `<SG_NLB>` por el ID de su grupo de seguridad:
+8. Si no valida, revisa por orden: destinos *healthy* del NLB, SG del endpoint con el puerto 80, conexión aceptada. Último ajuste, solo si el NLB tiene security group. Cambia `<NLB_ARN>` por el ARN del NLB y `<SG_NLB>` por el ID de su security group:
 
     ```bash
     aws elbv2 set-security-groups --load-balancer-arn <NLB_ARN> --security-groups <SG_NLB> --enforce-security-group-inbound-rules-on-private-link-traffic off
@@ -314,18 +314,18 @@ Por último, restaurar objetos y responder las preguntas de quiz.
 
 ### 1.9 Restaurar con AWS Backup
 
-AWS Backup restaura objetos o volúmenes desde un punto de recuperación. El trabajo tarda unos minutos y hay que esperar a *Completed*. En el Learner Lab no está disponible. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Creating and Automating Backups With AWS Backup](https://skillbuilder.aws/learn/2YX386UG7E/creating-and-automating-backups-with-aws-backup/TTFCEH9AZU). Ese laboratorio restaura un volumen, no un bucket.
+AWS Backup restaura objetos o volúmenes desde un recovery point (punto de recuperación). El trabajo tarda unos minutos y hay que esperar a *Completed*. En el Learner Lab no está disponible. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Creating and Automating Backups With AWS Backup](https://skillbuilder.aws/learn/2YX386UG7E/creating-and-automating-backups-with-aws-backup/TTFCEH9AZU). Ese laboratorio restaura un volumen, no un bucket.
 
 **Qué piden:** restaurar las historias (objetos) que faltan o no se pueden usar.
 
 **Pasos:**
 
-1. **AWS Backup**, **Backup vaults**, abre el vault y elige el punto de recuperación más reciente del bucket.
+1. **AWS Backup**, **Backup vaults**, abre el backup vault (almacén de copias) y elige el recovery point más reciente del bucket.
 2. **Restore**: destino el bucket original y el rol de Backup que ya existe en la cuenta.
 3. **Jobs**, **Restore jobs**: espera a `Completed` (unos 4 minutos).
 4. Comprueba los objetos en S3.
 
-Por la CLI, cambia `<VAULT>` por el nombre del vault, `<ARN>` por el ARN del punto de recuperación, `<ROLE_ARN>` por el ARN del rol de Backup y `<JSON_DEL_PASO_ANTERIOR>` por la salida de `get-recovery-point-restore-metadata`:
+Por la CLI, cambia `<VAULT>` por el nombre del backup vault, `<ARN>` por el ARN del recovery point, `<ROLE_ARN>` por el ARN del rol de Backup y `<JSON_DEL_PASO_ANTERIOR>` por la salida de `get-recovery-point-restore-metadata`:
 
 ```bash
 export AWS_PAGER=""
@@ -372,17 +372,17 @@ Cada reto probable sigue el mismo orden: primero qué ves, después dónde miras
 
 ### 2.1 Base de datos expuesta o sin acceso
 
-El grupo de seguridad de la base de datos solo debe aceptar el tráfico de las instancias web, no de Internet. Se puede practicar en el Learner Lab: elige un tipo pequeño, porque consume créditos.
+El security group de la base de datos solo debe aceptar el tráfico de las instancias web, no de Internet. Se puede practicar en el Learner Lab: elige un tipo pequeño, porque consume créditos.
 
-- **Qué ves:** RDS (Relational Database Service) con `0.0.0.0/0` en su grupo de seguridad, accesible desde Internet, o la aplicación que no conecta.
-- **Dónde miras:** RDS, **Connectivity & security**: grupo de seguridad y *Publicly accessible*. EC2, **Security Groups**, entrada.
+- **Qué ves:** RDS (Relational Database Service) con `0.0.0.0/0` en su security group, accesible desde Internet, o la aplicación que no conecta.
+- **Dónde miras:** RDS, **Connectivity & security**: security group y *Publicly accessible*. EC2, **Security Groups**, entrada.
 - **Qué tocas:**
     1. Borra la regla `0.0.0.0/0` del puerto del motor (3306 MySQL, 5432 PostgreSQL).
-    2. Añade una regla con origen el grupo de seguridad de las instancias web, no una IP.
+    2. Añade una regla con origen el security group de las instancias web, no una IP.
     3. Si lo piden, **Modify**, *Publicly accessible* en No.
 - **Comprobar:** la aplicación sigue conectando y desde Internet ya no.
 
-![Cadena de grupos de seguridad: ALB, instancias y base de datos, cada uno acepta solo al anterior](img/gameday-cadena-sg.svg){ width="800" }
+![Cadena de security groups: ALB, instancias y base de datos, cada uno acepta solo al anterior](img/gameday-cadena-sg.svg){ width="800" }
 
 - Apuntes: [Security Groups y NACL](../03-redes-entrega-contenido/tema3.md#security-groups-frente-a-nacl), [RDS](../06-bases-de-datos/tema6.md#relacionales-rds-y-aurora)
 - Vídeo Santos: [RDSPrivateSubnet EC2LInux](https://www.youtube.com/watch?v=4X1f23RpBG0)
@@ -393,7 +393,7 @@ El grupo de seguridad de la base de datos solo debe aceptar el tráfico de las i
 WAF (Web Application Firewall) se asocia al ALB y bloquea la inyección SQL con un grupo de reglas administradas. No está confirmado que WAF esté permitido en el Learner Lab. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Secure Web Applications with AWS WAF](https://skillbuilder.aws/learn/XACP1DFC8X/lab--secure-web-applications-with-aws-waf/RWANA1EX1F).
 
 - **Qué ves:** una URL como `?id=1' OR '1'='1` devuelve datos.
-- **Dónde miras:** WAF (Web Application Firewall, cortafuegos de aplicaciones web) & Shield, **Web ACLs**, ámbito *Regional* y la región del ALB.
+- **Dónde miras:** WAF (Web Application Firewall, cortafuegos de aplicaciones web) & Shield, **Web ACLs**, scope *Regional* y la región del ALB.
 - **Qué tocas:**
     1. **Create web ACL**, recurso: el ALB.
     2. **Add rules**, *AWS managed rule groups*, **SQL database** (`AWSManagedRulesSQLiRuleSet`), acción *Block*.
@@ -404,7 +404,7 @@ WAF (Web Application Firewall) se asocia al ALB y bloquea la inyección SQL con 
 
 ### 2.3 ALB con error 502 o 503
 
-El ALB reparte el tráfico hacia las instancias. Un 502 o un 503 casi siempre es el destino o su grupo de seguridad, no el balanceador. Se puede practicar en el Learner Lab.
+El ALB reparte el tráfico hacia las instancias. Un 502 o un 503 casi siempre es el destino o su security group, no el balanceador. Se puede practicar en el Learner Lab.
 
 - **Qué ves:** 502 (el destino responde mal) o 503 (no hay destinos sanos).
 - **Dónde miras:** EC2, **Target Groups**, pestaña **Targets** (estado) y **Health checks** (ruta y puerto).
@@ -434,7 +434,7 @@ Auto Scaling mantiene el número de instancias según la carga. Hacen falta un m
 
 ### 2.5 Registros, alarma y aviso
 
-CloudWatch concentra los registros y las métricas. La alarma avisa por un tema de SNS cuando se cruza el umbral. Se puede practicar en el Learner Lab.
+CloudWatch concentra los registros y las métricas. La alarma avisa por un SNS topic (tema SNS) cuando se cruza el umbral. Se puede practicar en el Learner Lab.
 
 - **Qué ves:** piden encontrar un error en los registros o avisar cuando algo pase.
 - **Dónde miras:** CloudWatch, **Logs**, **Log groups**, **Logs Insights**.
@@ -449,7 +449,7 @@ CloudWatch concentra los registros y las métricas. La alarma avisa por un tema 
         ```
 
     2. **Alarms**, **Create alarm**: elige la métrica y el umbral.
-    3. Acción: tema de SNS (Simple Notification Service). Crea una suscripción de correo y confirma el correo recibido.
+    3. Acción: SNS topic (Simple Notification Service). Crea una suscripción de correo y confirma el correo recibido.
 - **Comprobar:** fuerza la alarma y mira que llega el aviso. Cambia `<ALARMA>` por el nombre de la alarma que acabas de crear:
 
     ```bash
@@ -512,8 +512,8 @@ Una subred privada sale a Internet por una NAT, y a S3 puede ir por un endpoint 
 - **Dónde miras:** VPC, **Route tables** de la subred: `0.0.0.0/0` hacia NAT (privada) o IGW (pública). La NAT debe estar en una subred pública con ruta al IGW.
 - **Qué tocas:**
     1. Añade la ruta que falte.
-    2. Para S3 sin Internet: VPC, **Endpoints**, **Create**, servicio `com.amazonaws.us-east-1.s3`, tipo *Gateway*, marca las tablas de las subredes privadas.
-- **Comprobar:** `aws s3 ls` desde la instancia funciona y la tabla muestra una ruta al endpoint.
+    2. Para S3 sin Internet: VPC, **Endpoints**, **Create**, servicio `com.amazonaws.us-east-1.s3`, tipo *Gateway*, marca las route tables de las subredes privadas.
+- **Comprobar:** `aws s3 ls` desde la instancia funciona y la route table muestra una ruta al endpoint.
 - Apuntes: [VPC](../03-redes-entrega-contenido/tema3.md#vpc-tu-red-virtual-en-una-region)
 - Vídeo Santos: [VPC Endpoint - S3 - EC2](https://www.youtube.com/watch?v=0LGGCKAWZYo)
 - Documentación: [Endpoints de gateway para S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)

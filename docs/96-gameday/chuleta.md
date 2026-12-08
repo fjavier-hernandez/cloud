@@ -13,7 +13,7 @@ PDF de dos caras A4: [chuleta-aws-gameday-2026.pdf](chuleta-aws-gameday-2026.pdf
 1. Región `us-east-1`. Pulsa **Listo** y lee qué piden (nombre, ID o ARN, Amazon Resource Name).
 2. Preguntas de quiz primero: respóndelas con lo que hay dentro del bucket (cubo).
 3. Rol comprometido en S3 (Simple Storage Service): bloquéalo el primero, porque cada minuto sin bloquearlo resta puntos.
-4. Retos de un comando (Object Lock, bloqueo de objetos, o una restauración) y comprobaciones que tardan un minuto: lánzalos y sigue con otro.
+4. Retos de un comando, como Object Lock (bloqueo de objetos) o una restauración, y comprobaciones que tardan un minuto: lánzalos y sigue con otro.
 5. Sigue con los retos de redes y el resto, de menos a más pasos. Si te atascas, pasa al siguiente y vuelve.
 
 | Síntoma | Dónde mirar | Arreglo |
@@ -24,22 +24,22 @@ PDF de dos caras A4: [chuleta-aws-gameday-2026.pdf](chuleta-aws-gameday-2026.pdf
 | Bucket no se borra (Object Lock) | Properties, Object Lock en GOVERNANCE | boto3 con `BypassGovernanceRetention=True`. Si `AccessDenied`, quita el *Deny* |
 | Pila CloudFormation en `CREATE_FAILED` | Events, primera fila roja | Revisa ID y CIDR (rango de direcciones) en IPAM (gestor de direcciones IP). Borra la pila y recrea con tus ID |
 | IPAM rechaza el CIDR | Provision CIDR, máscaras mín. y máx. | **Netmask length**. Mínima = red más grande (23, 24, 25 / 24, 25, 27) |
-| Regional de IPAM demasiado pequeño | Tamaño frente a crecimiento pedido | `/15` si el 35 % sobre 65 536 no cabe en `/16` |
-| Producción no sale a Internet (Transit Gateway, TGW) | Tablas del TGW, Public RT (tabla de rutas pública) de compartidos | Dos tablas: spokes con `0.0.0.0/0` a `att-shared`; shared sin `0.0.0.0/0`. Public RT: `0.0.0.0/0` a IGW (Internet Gateway) |
-| Bucle de rutas en el TGW | Una sola tabla compartida | Separar spokes y shared. *Attachments* en subredes TGW |
+| Pool (grupo) regional de IPAM demasiado pequeño | Tamaño frente a crecimiento pedido | `/15` si el 35 % sobre 65 536 no cabe en `/16` |
+| Producción no sale a Internet (Transit Gateway, TGW) | Route tables (tablas de rutas) del TGW, Public RT (route table pública) de compartidos | Dos route tables: spokes con `0.0.0.0/0` a `att-shared`; shared sin `0.0.0.0/0`. Public RT: `0.0.0.0/0` a IGW (Internet Gateway) |
+| Bucle de rutas en el TGW | Una sola route table compartida | Separar spokes y shared. *Attachments* en subredes TGW |
 | Dos VPC (Virtual Private Cloud) con el mismo CIDR | VPC, rangos | PrivateLink (conexión privada entre VPC): NLB (Network Load Balancer), endpoint service, endpoint de interfaz. Peering no vale |
-| URL de PrivateLink no valida | Destinos del NLB, SG (grupo de seguridad) del endpoint | *healthy*; TCP 80 desde `10.0.0.0/8`; aceptar conexión; `enforce… off` |
+| URL de PrivateLink no valida | Destinos del NLB, security group (grupo de seguridad) del endpoint | *healthy*; TCP 80 desde `10.0.0.0/8`; aceptar conexión; `enforce… off` |
 | Restaurar objetos | AWS Backup, Restore jobs | Restore al bucket con el rol de Backup. Espera `Completed` |
 | Resilience Hub | Aplicación y evaluación | Política, aplicación desde la pila, `Automatically assess daily`, Assess. Entrega el nombre |
 | Base de datos abierta | RDS (Relational Database Service), Connectivity y SG | Quita `0.0.0.0/0`. Origen: SG de las instancias |
 | Inyección SQL en la web | WAF (Web Application Firewall, cortafuegos de aplicaciones web), Web ACL, región del ALB | Regla administrada SQL database en *Block*, asociada al ALB (Application Load Balancer) |
 | ALB devuelve 502 o 503 | Target Groups, Targets, Health checks | Corrige ruta y puerto del health check, SG de instancias, arranca el servicio |
 | Auto Scaling no escala | Auto Scaling Groups, Activity | Mínimo 2, dos zonas, *Target tracking* CPU 50 % |
-| Hay que avisar de un error | CloudWatch, Logs Insights, Alarms | Alarma y tema SNS (Simple Notification Service) con suscripción confirmada |
+| Hay que avisar de un error | CloudWatch, Logs Insights, Alarms | Alarma y SNS topic (tema SNS, Simple Notification Service) con suscripción confirmada |
 | `AccessDenied` | Mensaje (acción y recurso), `aws sts get-caller-identity` | Permiso concreto en el rol. Un *Deny* gana a un *Allow* |
 | Lambda falla o *timed out* | Monitor, logs. Configuration | Sube *Timeout*, permiso del rol de ejecución, salida de red |
 | Restaurar RDS o DynamoDB | Snapshots y backups, PITR (recuperación a un momento dado) | Restore crea recurso **nuevo**. Cambia endpoint o nombre de tabla en la aplicación |
-| Instancia privada sin Internet o sin S3 | Route table de la subred | `0.0.0.0/0` a NAT (traducción de direcciones). Endpoint Gateway de S3 en las tablas privadas |
+| Instancia privada sin Internet o sin S3 | Route table de la subred | `0.0.0.0/0` a NAT (traducción de direcciones). Endpoint Gateway de S3 en las route tables privadas |
 | Bucket o disco sin cifrar, `kms:Decrypt` denegado | Default encryption, política de la clave de KMS (gestión de claves) | SSE-KMS o SSE-S3. Permisos `kms:Decrypt` y `GenerateDataKey` al rol |
 | Gasto alto | Cost Explorer por servicio | Borra o reduce lo que no se usa. Budgets si lo piden |
 
@@ -99,7 +99,7 @@ print('Bucket borrado')
 "
 ```
 
-**AWS Backup: restaurar** (`<VAULT>` vault, `<ARN>` punto de recuperación, `<ROLE_ARN>` rol de Backup, `<JSON>` salida de get-recovery-point-restore-metadata)
+**AWS Backup: restaurar** (`<VAULT>` backup vault (almacén de copias), `<ARN>` recovery point (punto de recuperación), `<ROLE_ARN>` rol de Backup, `<JSON>` salida de get-recovery-point-restore-metadata)
 
 ```bash
 export AWS_PAGER=""
