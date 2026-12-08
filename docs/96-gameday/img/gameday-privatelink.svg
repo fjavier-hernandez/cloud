@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="350" viewBox="0 0 800 350" role="img" aria-labelledby="t d">
+<title id="t">PrivateLink con CIDR solapado</title>
+<desc id="d">VPC consumidora de producción con endpoint de interfaz hacia el endpoint service del NLB de la VPC proveedora, ambas con el mismo CIDR</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#232F3E"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D13212"/></marker></defs>
+<rect width="800" height="350" fill="#F7F9FC"/>
+<text x="400" y="24" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#232F3E">PrivateLink: dos VPC con el mismo CIDR</text>
+<rect x="20" y="50" width="330" height="200" rx="5" fill="#fff" stroke="#ED7100" stroke-width="2"/>
+<text x="185.0" y="69" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ED7100">VPC consumidora (producción)</text>
+<rect x="40" y="90" width="290" height="70" rx="5" fill="#FFF6EC" stroke="#ED7100" stroke-width="2"/>
+<text x="185.0" y="109" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#ED7100">Endpoint de interfaz</text>
+<text x="185.0" y="126" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">SG del endpoint: TCP 80 desde 10.0.0.0/8</text>
+<text x="185.0" y="141" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">estado: pendingAcceptance → available</text>
+<rect x="40" y="175" width="290" height="60" rx="5" fill="#fff" stroke="#D13212" stroke-width="2"/>
+<text x="185.0" y="194" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#D13212">Entrega</text>
+<text x="185.0" y="211" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">http://&lt;DNS_DEL_ENDPOINT&gt;:80</text>
+<text x="185.0" y="226" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">URL de entrega</text>
+<rect x="450" y="50" width="330" height="200" rx="5" fill="#fff" stroke="#7AA116" stroke-width="2"/>
+<text x="615.0" y="69" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#7AA116">VPC proveedora (Mystique)</text>
+<rect x="470" y="90" width="290" height="48" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="615.0" y="109" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7AA116">Endpoint service</text>
+<text x="615.0" y="126" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">Acceptance required: aceptar la conexión</text>
+<rect x="470" y="150" width="290" height="48" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="615.0" y="169" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7AA116">NLB</text>
+<text x="615.0" y="186" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">listener TCP 80, SG con «enforce» en off</text>
+<rect x="470" y="206" width="290" height="40" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="615.0" y="225" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7AA116">Servicio (destino del NLB)</text>
+<text x="615.0" y="242" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#232F3E">destino healthy</text>
+<line x1="330" y1="125" x2="470" y2="114" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<text x="400" y="100" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#232F3E">PrivateLink</text>
+<line x1="615" y1="138" x2="615" y2="150" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<line x1="615" y1="198" x2="615" y2="206" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<text x="400" y="280" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#D13212">Peering no vale: los CIDR se solapan. PrivateLink no mezcla las tablas de rutas.</text>
+<text x="400" y="302" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">Si no llega el tráfico: destinos healthy, SG del endpoint, conexión aceptada y, al final,</text>
+<text x="400" y="320" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">enforce-security-group-inbound-rules-on-private-link-traffic off (solo si el NLB tiene SG).</text>
+</svg>

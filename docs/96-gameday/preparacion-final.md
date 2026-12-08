@@ -1,164 +1,546 @@
 ---
 title: Preparación para la final del 17 de diciembre
-description: Guía de estudio para la final presencial del AWS GameDay 2026 en el CIPFP Mislata.
+description: Pasos para practicar en casa los retos del 26 de noviembre y los que pueden salir en la final del AWS GameDay.
 status: new
 ---
 
 # Preparación para la final del 17 de diciembre
 
-Para la clasificación virtual del 26 de noviembre ya tienes la [guía de aquel día](gameday-2026.md). Ahí están los diez primeros minutos, el reparto de roles, la tabla «si te piden esto» y las reglas de oro. Esta página recoge lo que vimos aquella mañana y lo que anuncia la organización para la final presencial del 17 de diciembre, en el CIPFP Mislata, de 9:00 a 14:30 (Europa/Madrid). Está pensada para que la puedas seguir en los días que quedan, entendiendo cada servicio antes de ponerte a pulsar.
+Esta guía es para practicar en casa. El 17 de diciembre trabajaréis en las cuentas del evento, no en el lab. Todos los retos siguen el mismo orden: primero qué te piden entregar, después los pasos para resolverlo, luego cómo comprobar que ha funcionado y, al final, los enlaces para repasar. La [chuleta](chuleta.md) resume lo mismo en dos caras, también en [PDF](chuleta-aws-gameday-2026.pdf).
 
-Si quieres algo más corto para estudiar o, si la organización lo permite, llevar en papel, usa la [chuleta](chuleta.md). También puedes descargarla en [PDF de dos caras](chuleta-aws-gameday-2026.pdf). Las bases no dicen si se pueden llevar apuntes a la sala, así que conviene confirmarlo; mientras tanto, el equipo tiene que saber hacer las tareas, no depender solo del papel.
+## 0. Antes de empezar
 
-La final no es la misma cuenta ni el mismo tablero de noviembre. Se reutiliza la forma de trabajar, no los nombres de los recursos ni los identificadores de aquella mañana. La región de la final no está publicada: el 17, lo primero que harás será mirar la barra de la consola, como ya se explica en la guía.
+1. **Learner Lab.** Entra desde [Acceso](../00-acceso/acceso.md): Start Lab, espera el círculo verde y abre la consola en `us-east-1`. Usa CloudShell (icono `>_`); no hace falta instalar la CLI (interfaz de línea de comandos). Si la quieres en tu equipo, mira [CLI en Academy](https://www.youtube.com/watch?v=SU2msqkU7hQ). Las claves de AWS Details caducan al cerrar el lab: copia el bloque entero, con el *session token*, en `~/.aws/credentials`.
+2. **Skill Builder.** Lo que el lab no permite se practica en laboratorios guiados de Skill Builder, que no son el enunciado del evento. El enlace va en cada reto. La suscripción de 12 meses se activa desde Academy, también en [Acceso](../00-acceso/acceso.md#skill-builder). Si no está activa, esos laboratorios piden pago.
+3. **Solo la receta.** IPAM, PrivateLink con CIDR (rango de direcciones) solapado y el bypass de Object Lock no tienen un laboratorio que encaje: estudia los pasos de más abajo.
 
-## Qué se juega el 17
+Cuando estés en la consola, pulsa **Listo** antes de actuar: el enunciado dice si piden nombre, ID o ARN (Amazon Resource Name). Las preguntas de quiz se responden primero y con lo que hay dentro del bucket (reto 1.10). El rol comprometido va el primero: cada minuto sin bloquearlo resta puntos.
 
-El campeonato es el Campeonato Nacional AWS GameDay 2026, organizado por el CIPFP Mislata con Amazon Web Services (AWS). Según las [bases](https://gameday2026.org/bases) y la página de [fases](https://gameday2026.org/fases), la final es una edición nueva y avanzada, con un escenario al estilo de una situación real de negocio, retos más complejos y puntuación en tiempo real. La organización pone dos ordenadores por equipo, conexión a Internet y cuentas oficiales de AWS de la jornada. No hace falta llevar equipo propio ni usar cuentas personales. Habrá expertos de AWS y un canal de soporte en tiempo real para incidencias de acceso. El contacto de la organización es `d.montalvafurio@edu.gva.es`. La hora exacta de llegada, antes de las 9:00, no está publicada; conviene confirmarla.
+## 1. Retos del 26 de noviembre
 
-Un GameDay se resuelve por retos dentro de una cuenta ya preparada. No hay un manual paso a paso: hay que explorar, experimentar y entregar exactamente lo que pregunta el reto. En el formato habitual, abrir una pista resta parte de la puntuación. Arreglar lo que no se pide gasta reloj y puede romper lo que otro reto ya daba por bueno. Los diez primeros minutos sirven para entrar, comprobar la región, leer todos los retos y repartir el trabajo en los dos ordenadores antes de modificar nada. Ese arranque está detallado en la [guía de la clasificación](gameday-2026.md#los-diez-primeros-minutos); el 17 cambia la cuenta, no la forma de empezar.
+### 1.1 IPAM (IP Address Manager), grupos de direcciones
 
-Según el apartado 4 de las bases, la puntuación se basa en los retos completados correctamente, según las métricas del sistema y la dificultad; en un bonus por rapidez; en la eficiencia de la solución (uso adecuado de servicios, seguridad, costes, arquitectura y buenas prácticas); en el trabajo en equipo y la estrategia, que se observa durante la jornada final; y en las penalizaciones por errores o mal funcionamiento. El *leaderboard* es en tiempo real. Los jueces pueden aplicar bonificaciones o penalizaciones, y los desempates miran el tiempo total, la completitud y la calidad. Se premia a los tres primeros equipos; el detalle de los premios está por anunciar. Hay certificados de participación para todos.
+IPAM reparte los rangos de direcciones de tus VPC (Virtual Private Cloud). Lo que se entrega es el ID del grupo superior. En el Learner Lab no está disponible: estúdialo con la receta de este apartado.
 
-El apartado 8 de las bases es claro y conviene ensayarlo ya. Se espera un comportamiento respetuoso y colaborativo. No se permite el uso de herramientas externas ni la comunicación entre equipos. Queda restringido el uso de recursos externos, incluido cualquier asistente o inteligencia artificial (IA). Además de las herramientas de detección, se podrá exigir a cualquiera una explicación de la prueba para darla por válida. Una infracción puede descalificar al equipo.
+**Qué piden:** planificar `10.0.0.0/8` en `us-east-1` para producción, no producción y servicios compartidos. Entrega: el ID del grupo (pool) superior, con **Enviar**.
 
-## Cómo organizar los días que quedan
+![Grupos de IPAM: superior 10.0.0.0/8, regional 10.0.0.0/15 y tres grupos hijos con sus máscaras](img/gameday-ipam-pools.svg){ width="800" }
 
-Hoy es el 4 de diciembre y la final es el 17. No hace falta montar un laboratorio largo cada tarde. Lo útil es un orden de estudio que puedas seguir a solas, porque el 17 no podrás preguntar a un asistente. Empieza por lo que ya te bloqueó el 26 de noviembre y, si te queda tiempo, sigue con lo que la organización pone por delante para la final.
+**Pasos:**
 
-En la primera pasada, dedica un rato a Amazon Simple Storage Service (S3) y a CloudShell: políticas del cubo, versionado, la idea de Object Lock y los fallos que aparecen al copiar órdenes. En una segunda pasada, revisa la red: grupos de seguridad, el balanceador de aplicación y el esquema de AWS PrivateLink cuando dos VPC (*Amazon Virtual Private Cloud*, nube privada virtual) comparten el mismo rango CIDR (*Classless Inter-Domain Routing*). Aunque el laboratorio no te deje montar el servicio completo, sí puedes entender el dibujo y las comprobaciones. Si te queda un tercer rato, abre AWS Backup y AWS Resilience Hub, o repasa costes y registros.
+1. VPC (Virtual Private Cloud), **IPAM**, **Create IPAM**. Es IPAM, no IAM (Identity and Access Management, gestión de identidades y accesos). Región `us-east-1`.
+2. Ámbito privado, **Create pool**: grupo superior, sin locale (región). **Provision CIDR** (rango de direcciones) `10.0.0.0/8`.
+3. Grupo regional, origen el superior, locale (región) `us-east-1`. Si el enunciado pide un 35 % de crecimiento sobre 65 536 direcciones, no cabe en una `/16`: usa `10.0.0.0/15`.
+4. Tres grupos hijos del regional: producción `/19`, no producción `/19`, servicios compartidos `/22`.
+5. Reglas de asignación (la máscara mínima es la red más grande):
+    - producción y no producción: mínima 23, predeterminada 24, máxima 25.
+    - servicios compartidos: mínima 24, predeterminada 25, máxima 27.
+6. **Provision CIDR** en cada hijo con **Netmask length**, sin escribir la dirección a mano.
+7. Copia el ID `ipam-pool-…` del grupo superior y pégalo en el campo.
 
-Cuando te acerques al 17, ensaya una «mañana de competición» sin asistente de IA: lee los retos de esta página, arranca CloudShell con `export AWS_PAGER=""`, decidid quién toca cada tipo de servicio y no os piséis. Revisad la checklist del día y la logística que aún hay que confirmar con la organización. El sitio natural para practicar es el Learner Lab de AWS Academy, no una cuenta personal. Cómo se arranca está en [Acceso](../00-acceso/acceso.md#2-entrar-al-learner-lab-desde-el-curso). En ese laboratorio no se pueden crear usuarios, grupos ni roles de IAM (*Identity and Access Management*, gestión de identidades y accesos): se usa **LabRole** y **LabInstanceProfile**. Al terminar, termina las instancias (*terminate*) y borra los balanceadores, porque pararlas (*stop*) deja el crédito corriendo.
+**Cómo comprobar:** los cinco grupos en estado *Provisioned*; los tamaños de los hijos son `/19`, `/19` y `/22`.
 
-## CloudShell y la línea de comandos
+**Enlaces:**
 
-CloudShell es la terminal que AWS abre en el navegador, ya autenticada en la cuenta. En un GameDay resuelve casi todo junto con la consola, y el 26 de noviembre varios fallos salieron al copiar órdenes o al usar la interfaz de línea de comandos (CLI, *command line interface*). Conviene arrancar cada ensayo con ellos en mente.
+- Apuntes: [VPC](../03-redes-entrega-contenido/tema3.md#vpc-tu-red-virtual-en-una-region)
+- Vídeo AWS: [Managing IP Pools with VPC IPAM](https://aws.amazon.com/video/watch/1343b73ea35/)
+- Documentación: [Primeros pasos con IPAM](https://docs.aws.amazon.com/vpc/latest/ipam/getting-started-ipam.html)
 
-El asterisco se pierde a veces al pegarlo desde el correo o el chat. En la política de un cubo, un `cat` llegó a mostrar `"Action":"s3:"` sin el `*`, y la orden no hacía lo que debía. Genera el carácter en la propia shell, compruébalo con `echo` y úsalo en variables, en lugar de confiar en lo que has pegado. El signo de exclamación también da guerra, porque CloudShell usa la expansión del historial de bash: una condición con `!=` puede romperse con el mensaje «event not found». Aquel día se evitó el `!` y se usó una comparación del estilo `== false`. Si hace falta el carácter, cita la orden o cambia la condición.
+### 1.2 Pila de CloudFormation en CREATE_FAILED
 
-La AWS CLI v2 abre un paginador tipo `less` que deja la terminal como colgada. Se sale con `q`, y se evita del todo si al empezar la sesión ejecutas `export AWS_PAGER=""`. Si la consola no te deja elegir un recurso porque el desplegable sale gris o vacío, pasa a la CLI. En PrivateLink, el nombre largo del servicio no siempre aparece bien en la interfaz; tiene la forma `com.amazonaws.vpce.<region>.vpce-svc-...` y se pasa entero a `aws ec2 create-vpc-endpoint`, o al comando que pida el enunciado. Después de escribir un JSON, un `cat` del fichero tiene que mostrar los `*` y el texto completo. Si falta un carácter, no lances el `put-bucket-policy` ni el cambio equivalente.
+CloudFormation monta la red a partir de una plantilla. Si la pila falla, el motivo está en Events: se borra y se vuelve a crear con tus ID. En el Learner Lab puedes practicar CloudFormation, pero no la pila del evento, que depende de IPAM. Hay un laboratorio guiado en Skill Builder, que no es el enunciado del evento: [Introduction to AWS CloudFormation](https://skillbuilder.aws/learn/D29H5HEJFM/introduction-to-aws-cloudformation/485ZYHEYK2).
+
+**Qué piden:** crear la red básica con una pila de CloudFormation que usa los ID de tus grupos de IPAM.
+
+**Pasos:**
+
+1. Botón **Crear pila de CloudFormation** del panel del reto.
+2. Nombre de la pila: `red-basica`.
+3. Pega los ID de **tus** grupos, copiados del IPAM. No uses los de una guía o de una foto.
+4. Marca la casilla de que CloudFormation puede crear recursos de IAM.
+5. Crea la pila y espera.
+6. Si sale `CREATE_FAILED`: pestaña **Events**, primera fila en rojo (por ejemplo `rNonProdVPC`), lee el motivo.
+7. Comprueba en IPAM que el CIDR de ese grupo está en *Provisioned* y que el ID es el correcto.
+8. **Delete** de la pila fallida y vuelve a crearla.
+
+**Cómo comprobar:** estado `CREATE_COMPLETE` y tres VPC nuevas (producción, no producción y servicios compartidos).
+
+**Enlaces:**
+
+- Vídeo Santos: [Cloudformation 101](https://www.youtube.com/watch?v=Ff1lzmHuW_M)
+- Documentación: [Solución de problemas de CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html)
+
+### 1.3 Transit Gateway con dos tablas y salida centralizada
+
+El Transit Gateway une varias VPC. Con dos tablas de rutas, todo el tráfico a Internet sale por servicios compartidos. En el Learner Lab no está disponible. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Comparing VPC Peering and Transit Gateway](https://skillbuilder.aws/learn/TN32W85EET/comparing-amazon-virtual-private-cloud-vpc-peering-and-aws-transit-gateway/PW3BB44R1V).
+
+**Qué piden:** unir las tres VPC con un Transit Gateway (TGW). Las instancias de las subredes privadas de servicios compartidos salen por su NAT (Network Address Translation, traducción de direcciones). Todo el tráfico a Internet de producción y no producción sale por servicios compartidos. Subredes, tablas y puertas ya las crea la pila: solo faltan rutas.
+
+![Transit Gateway con tabla de spokes y tabla shared, y salida a Internet por NAT e Internet Gateway de servicios compartidos](img/gameday-tgw-dos-tablas.svg){ width="800" }
+
+**Pasos:**
+
+1. VPC, **Transit Gateways**: crea el Transit Gateway si no existe.
+2. Crea tres *attachments* de tipo VPC: `att-shared`, `att-prod` y `att-nonprod`. Selecciona las subredes TGW de cada VPC, no otras.
+3. Crea **dos** tablas de rutas del Transit Gateway: `rt-spokes` y `rt-shared`. Con una sola, la ruta `0.0.0.0/0` provoca un bucle.
+4. `rt-spokes`:
+    - Associations: `att-prod` y `att-nonprod`.
+    - Propagations: las tres.
+    - Routes: ruta estática `0.0.0.0/0` hacia `att-shared`.
+5. `rt-shared`:
+    - Associations: solo `att-shared`.
+    - Propagations: `att-prod` y `att-nonprod`.
+    - Sin `0.0.0.0/0`.
+6. Tablas de las VPC de servicios compartidos:
+    - privadas: `0.0.0.0/0` hacia la NAT de su zona.
+    - **Public RT** (tabla de rutas pública): `0.0.0.0/0` hacia el Internet Gateway (IGW) y `10.0.0.0/8` hacia el Transit Gateway.
+    - subredes TGW: `0.0.0.0/0` hacia la NAT de su zona (mira antes si la pila ya lo trae).
+7. Tablas de producción y no producción: `0.0.0.0/0` hacia el Transit Gateway y `10.0.0.0/8` hacia el Transit Gateway.
+
+**Cómo comprobar:**
+
+1. `rt-spokes`, pestaña **Routes**: `0.0.0.0/0` hacia `att-shared` y las tres redes propagadas.
+2. Los tres *attachments* en `Available`.
+3. Desde una instancia de una subred privada de producción: `curl -s https://checkip.amazonaws.com` devuelve una IP de las NAT.
+
+**Enlaces:**
+
+- Apuntes: [VPC](../03-redes-entrega-contenido/tema3.md#vpc-tu-red-virtual-en-una-region)
+- Vídeo AWS: [AWS Transit Gateway reference architectures for many VPCs (re:Invent 2019)](https://www.youtube.com/watch?v=9Nikqn_02Oc)
+- Documentación: [Tablas de rutas del Transit Gateway](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html), [NAT Gateway para salida centralizada](https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/using-nat-gateway-for-centralized-egress.html)
+
+Hasta aquí la red. Lo que sigue es evaluar la aplicación.
+
+### 1.4 Resilience Hub
+
+Resilience Hub evalúa si la aplicación aguanta fallos. Se entrega el nombre de la aplicación, con la evaluación diaria hecha. En el Learner Lab no está disponible. En Skill Builder hay un curso teórico, no un laboratorio de consola: [Introduction to AWS Resilience Hub](https://skillbuilder.aws/learn/HC89BF9WQY/introduction-to-aws-resilience-hub/TFWXYAGCQ1).
+
+**Qué piden:** que la aplicación de inventario se evalúe cada día. La carga está en una pila `gdQuests-…-TeamEnable`. Entrega: el **nombre de la aplicación**, con evaluación diaria activada y al menos una evaluación hecha.
+
+**Pasos:**
+
+1. **Resilience Hub**, **Resiliency policies**: crea una política (por ejemplo *Critical*) si no hay ninguna.
+2. **Applications**, **Add application**: origen una pila de CloudFormation, la `gdQuests-…-TeamEnable`.
+3. Asocia la política y publica la aplicación (**Publish**).
+4. Activa **Automatically assess daily**.
+5. Lanza **Assess application**. Espera a que termine.
+6. Pega el nombre de la aplicación (no el del informe de evaluación).
+
+**Cómo comprobar:** la aplicación sale *Published*, con al menos una evaluación y la evaluación diaria activada. *Policy breached* no impide pasar el reto. Si **Actions** solo ofrece *Delete*, estás en la lista de evaluaciones: vuelve a la ficha de la aplicación.
+
+**Enlaces:**
+
+- Vídeo AWS: [Manage Application Resilience with AWS Resilience Hub, Part 1](https://www.youtube.com/watch?v=Hp9waMg2258)
+- Documentación: [Qué es AWS Resilience Hub](https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html)
+
+El siguiente bloque es el bucket: localizar el rol, proteger el bucket seguro y borrar el expuesto.
+
+### 1.5 Storage Security: rol comprometido
+
+CloudTrail deja por escrito quién toca el bucket. Con esos registros localizas el rol y lo bloqueas con un Deny, sin usar `"Principal": "*"`. En el Learner Lab solo puedes practicarlo en parte: no puedes crear el rol atacante. Si pruebas el Deny, hazlo solo sobre LabRole y con cuidado.
+
+**Qué piden:** un rol de IAM comprometido borra datos y mete señuelos en el bucket de S3 (Simple Storage Service) `unicorn-crew-<ACCOUNT_ID>` cada 60 a 120 segundos. Bloquear solo ese rol. Prohibido `"Principal": "*"`. Cada minuto sin bloquear resta puntos.
+
+![Storage Security: CloudTrail, CloudShell con zcat y jq, rol a bloquear, revocar sesiones y Deny solo a ese rol](img/gameday-storage-security.svg){ width="800" }
+
+**Pasos:**
+
+1. En CloudShell, busca el bucket de registros y descárgalo. Cambia `<ACCOUNT_ID>` por el número de 12 dígitos de tu cuenta (arriba a la derecha en la consola):
+
+    ```bash
+    aws s3 ls | grep -i cloudtrail
+    mkdir -p ~/ct
+    aws s3 cp s3://unicorn-cloudtrail-<ACCOUNT_ID>/ ~/ct --recursive
+    ```
+
+2. Saca quién hace Put, Delete o Copy sobre el bucket (algunos JSON no traen `Records`, por eso `?`):
+
+    ```bash
+    find ~/ct -name "*.json.gz" -exec zcat {} \; | jq -r '.Records[]? | select(.requestParameters.bucketName=="unicorn-crew-<ACCOUNT_ID>") | select(.eventName|test("Put|Delete|Copy")) | [.eventTime,.eventName,.userIdentity.arn,.sourceIPAddress] | @tsv' | sort | tail -30
+    ```
+
+3. En la columna `userIdentity.arn` sale `…:assumed-role/<ROL>/…`. Ese `<ROL>` es el que hay que bloquear. Si no hay eventos aún, tardan unos 5 minutos: mientras, IAM, **Roles**, ordena por *Last activity*.
+4. IAM, **Roles**, `<ROL>`, **Revoke active sessions**.
+5. Bucket `unicorn-crew-<ACCOUNT_ID>`, **Permissions**, **Bucket policy**. Añade este *Statement* sin sustituir los que ya haya.
+
+    En la plantilla, cambia `<ACCOUNT_ID>` por el número de 12 dígitos de tu cuenta (arriba a la derecha en la consola) y `<ROL>` por el nombre del rol que has encontrado en CloudTrail:
+
+    ```json
+    {
+      "Sid": "BloquearRolComprometido",
+      "Effect": "Deny",
+      "Principal": { "AWS": "arn:aws:iam::<ACCOUNT_ID>:role/<ROL>" },
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::unicorn-crew-<ACCOUNT_ID>",
+        "arn:aws:s3:::unicorn-crew-<ACCOUNT_ID>/*"
+      ]
+    }
+    ```
+
+6. Guarda y espera un minuto.
+
+**Cómo comprobar:** repite el comando del paso 2: no aparecen eventos nuevos de ese rol. Revisa que el `Principal` es el rol, no `"*"`.
+
+**Enlaces:**
+
+- Apuntes: [IAM](../02-seguridad-iam/tema2.md#iam-quien-puede-hacer-que), [S3](../05-almacenamiento/tema5.md#amazon-s3)
+- Vídeo Santos (CloudTrail): [CloudWatch - CloudTrail - EventBridge](https://www.youtube.com/watch?v=T_Pz1ksb9ng)
+- Documentación: [Revocar sesiones de un rol](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html), [Guía de usuario de CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html)
+
+### 1.6 Future-proof: bucket seguro
+
+El bucket seguro se protege igual: un Deny solo a ese rol, comprobando que el asterisco no se haya comido al pegar. Se puede practicar en el Learner Lab. No confundas el bucket seguro con el expuesto, y no bloquees LabRole si aún lo necesitas.
+
+**Qué piden:** dejar el bucket `secure-unicorn-crew-<ACCOUNT_ID>` protegido con un *Deny* al mismo rol. No confundas su nombre con `unicorn-crew-<ACCOUNT_ID>`. Pulsa **Listo** para ver el enunciado exacto.
+
+**Pasos:**
+
+1. CloudShell: guarda el carácter asterisco en una variable (evita que se pierda al pegar):
+
+    ```bash
+    S=$(printf '\052')
+    ```
+
+2. Crea la política *Deny* al rol. Usa el mismo `<ACCOUNT_ID>` y el mismo `<ROL>` del reto 1.5:
+
+    ```bash
+    cat > secure.json <<EOF
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "BloquearRol",
+          "Effect": "Deny",
+          "Principal": { "AWS": "arn:aws:iam::<ACCOUNT_ID>:role/<ROL>" },
+          "Action": "s3:${S}",
+          "Resource": [
+            "arn:aws:s3:::secure-unicorn-crew-<ACCOUNT_ID>",
+            "arn:aws:s3:::secure-unicorn-crew-<ACCOUNT_ID>/${S}"
+          ]
+        }
+      ]
+    }
+    EOF
+    ```
+
+3. **Antes de aplicar**, léela y comprueba que `Action` es `"s3:*"` y no `"s3:"`:
+
+    ```bash
+    cat secure.json
+    ```
+
+4. Aplícala:
+
+    ```bash
+    aws s3api put-bucket-policy --bucket secure-unicorn-crew-<ACCOUNT_ID> --policy file://secure.json
+    ```
+
+**Cómo comprobar:** `aws s3api get-bucket-policy --bucket secure-unicorn-crew-<ACCOUNT_ID>` muestra `s3:*` y los dos recursos, con y sin `/*`.
+
+**Enlaces:**
+
+- Apuntes: [S3](../05-almacenamiento/tema5.md#amazon-s3)
+- Vídeo Santos: [ATTA AWS Academy 02 S3](https://www.youtube.com/watch?v=OkGNAHtVCq8)
+
+### 1.7 Trash the Tainted Bucket: borrar un bucket con Object Lock
+
+Object Lock en modo GOVERNANCE impide un borrado normal. Hay que saltarse la retención y luego borrar el bucket. No está confirmado que esto funcione en el Learner Lab. En Skill Builder hay un curso teórico, que no es el enunciado del evento: [S3 Business Continuity and Disaster Recovery](https://skillbuilder.aws/learn/PS5FF6JM8X/amazon-simple-storage-service-amazon-s3-business-continuity-and-disaster-recovery/YVFDT8PZ8W). Estudia el bypass de GOVERNANCE con la receta de este apartado.
+
+**Qué piden:** eliminar del todo `unicorn-crew-<ACCOUNT_ID>`, que tiene Object Lock (bloqueo de objetos) en modo GOVERNANCE. Un `delete` normal falla. El sistema comprueba el resultado cada minuto, no hace falta pulsar nada.
+
+**Pasos:**
+
+1. En CloudShell, borra las versiones saltando la retención y borra el bucket. Usa el mismo `<ACCOUNT_ID>` de los retos anteriores:
+
+    ```bash
+    python3 -c "
+    import boto3
+    b=boto3.resource('s3').Bucket('unicorn-crew-<ACCOUNT_ID>')
+    b.object_versions.delete(BypassGovernanceRetention=True)
+    b.delete()
+    print('Bucket borrado')
+    "
+    ```
+
+2. Si sale `AccessDenied`, quita antes el *Deny* de la política del bucket (reto 1.5) y repite.
+
+**Cómo comprobar:** sale `Bucket borrado` y `aws s3 ls | grep unicorn-crew` ya no lo lista. El reto se pone en verde en un minuto.
+
+**Enlaces:**
+
+- Vídeo AWS: [Amazon S3 Object Lock Tutorial](https://aws.amazon.com/video/watch/dd121646b7c/)
+- Documentación: [Bloqueo de objetos de S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html)
+
+Volvemos a la red: unir dos VPC que tienen el mismo rango.
+
+### 1.8 PrivateLink con CIDR solapado
+
+Si dos VPC tienen el mismo CIDR, un peering no sirve. PrivateLink publica el servicio detrás de un NLB (Network Load Balancer) y se consume por un endpoint. No está confirmado que se pueda crear el endpoint service en el Learner Lab. Estúdialo con la receta de este apartado.
+
+**Qué piden:** unir la VPC de producción y la de Mystique, que tienen el mismo CIDR (`10.0.34.0/23`). Un peering no sirve. Entrega: la URL `http://<DNS_DEL_ENDPOINT>:80`.
+
+![PrivateLink: endpoint de interfaz en la VPC de producción hacia el endpoint service y el NLB de la VPC de Mystique](img/gameday-privatelink.svg){ width="800" }
+
+**Pasos:**
+
+1. EC2 (Elastic Compute Cloud), **Load Balancers**, **Create**: tipo Network Load Balancer (NLB) en la VPC de Mystique, nombre `mystique-nlb`.
+2. Listener TCP 80. Grupo de destino de tipo ALB (Application Load Balancer), con el ALB de Mystique como destino. Espera a que salga *healthy*.
+3. VPC, **Endpoint services**, **Create**: elige ese NLB y marca **Acceptance required**. Copia el *Service name*.
+4. VPC, **Endpoints**, **Create**: tipo servicio, pega el *Service name* y **Verify**. VPC de producción, subredes privadas. Si la consola se queda bloqueada, usa la CLI. Cambia `<VPC_PROD>` por el ID de la VPC de producción, `<SERVICE_NAME>` por el nombre del servicio que has copiado, `<SUBNET_1>` y `<SUBNET_2>` por los ID de las subredes privadas de producción y `<SG_ENDPOINT>` por el ID del grupo de seguridad del endpoint:
+
+    ```bash
+    aws ec2 create-vpc-endpoint --vpc-endpoint-type Interface --vpc-id <VPC_PROD> --service-name <SERVICE_NAME> --subnet-ids <SUBNET_1> <SUBNET_2> --security-group-ids <SG_ENDPOINT>
+    ```
+
+5. Grupo de seguridad (SG) del endpoint: entrada TCP 80 desde `10.0.0.0/8`.
+6. Endpoint service, **Endpoint connections**: **Accept** la conexión. El endpoint pasa de `pendingAcceptance` a `available`.
+7. Endpoint, **Details**, **DNS names** (nombres de dominio): copia el primero. Ese nombre es el `<DNS_DEL_ENDPOINT>` de la entrega: `http://<DNS_DEL_ENDPOINT>:80`.
+8. Si no valida, revisa por orden: destinos *healthy* del NLB, SG del endpoint con el puerto 80, conexión aceptada. Último ajuste, solo si el NLB tiene grupo de seguridad. Cambia `<NLB_ARN>` por el ARN del NLB y `<SG_NLB>` por el ID de su grupo de seguridad:
+
+    ```bash
+    aws elbv2 set-security-groups --load-balancer-arn <NLB_ARN> --security-groups <SG_NLB> --enforce-security-group-inbound-rules-on-private-link-traffic off
+    ```
+
+**Cómo comprobar:** `curl -s http://<DNS_DEL_ENDPOINT>:80` desde CloudShell o desde una instancia de producción devuelve la web de Mystique.
+
+**Enlaces:**
+
+- Apuntes: [VPC](../03-redes-entrega-contenido/tema3.md#vpc-tu-red-virtual-en-una-region)
+- Vídeo AWS: [Best Practices for AWS PrivateLink (re:Invent 2018)](https://www.youtube.com/watch?v=85DbVGLXw3Y)
+- Documentación: [Qué es AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html), [Grupos de seguridad del NLB](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html)
+
+Por último, restaurar objetos y responder las preguntas de quiz.
+
+### 1.9 Restaurar con AWS Backup
+
+AWS Backup restaura objetos o volúmenes desde un punto de recuperación. El trabajo tarda unos minutos y hay que esperar a *Completed*. En el Learner Lab no está disponible. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Creating and Automating Backups With AWS Backup](https://skillbuilder.aws/learn/2YX386UG7E/creating-and-automating-backups-with-aws-backup/TTFCEH9AZU). Ese laboratorio restaura un volumen, no un bucket.
+
+**Qué piden:** restaurar las historias (objetos) que faltan o no se pueden usar.
+
+**Pasos:**
+
+1. **AWS Backup**, **Backup vaults**, abre el vault y elige el punto de recuperación más reciente del bucket.
+2. **Restore**: destino el bucket original y el rol de Backup que ya existe en la cuenta.
+3. **Jobs**, **Restore jobs**: espera a `Completed` (unos 4 minutos).
+4. Comprueba los objetos en S3.
+
+Por la CLI, cambia `<VAULT>` por el nombre del vault, `<ARN>` por el ARN del punto de recuperación, `<ROLE_ARN>` por el ARN del rol de Backup y `<JSON_DEL_PASO_ANTERIOR>` por la salida de `get-recovery-point-restore-metadata`:
 
 ```bash
 export AWS_PAGER=""
-S=$(printf '\052')
-echo "$S"    # tiene que pintar un solo *
+aws backup list-backup-vaults
+aws backup list-recovery-points-by-backup-vault --backup-vault-name <VAULT>
+aws backup get-recovery-point-restore-metadata --backup-vault-name <VAULT> --recovery-point-arn <ARN>
+aws backup start-restore-job --recovery-point-arn <ARN> --iam-role-arn <ROLE_ARN> --metadata '<JSON_DEL_PASO_ANTERIOR>'
 ```
 
-## Almacenamiento en S3, políticas y Object Lock
+`get-recovery-point-restore-metadata` te da la plantilla del `--metadata`.
 
-S3 guarda objetos en cubos (*buckets*). En un GameDay no suele pedirte que «conozcas S3» en abstracto: te pide dejar un cubo en un estado concreto, recuperar una versión o impedir que un rol haga algo que hasta entonces podía hacer. Antes de tocar nada, lee qué se entrega: a veces es una política, a veces una copia de unos objetos y a veces el borrado de un cubo, y esas tres cosas no se improvisan en el mismo orden.
+**Cómo comprobar:** el trabajo sale `Completed` y `aws s3 ls s3://<BUCKET>/` lista los objetos restaurados. Cambia `<BUCKET>` por el nombre del bucket restaurado.
 
-Un *Deny* explícito en la política del cubo gana a un permiso de escritura o de borrado que ese rol ya tuviera. El bloqueo de acceso público tiene cuatro apartados, y el enunciado suele pedir que estén los cuatro activos. El versionado conserva el historial de cada objeto, y Object Lock impide borrar o sobrescribir durante un tiempo. Object Lock exige versionado. En modo **GOVERNANCE** se puede saltar el bloqueo si la identidad tiene permiso para ello, pasando `BypassGovernanceRetention`. En modo **COMPLIANCE** no se puede saltar, y no debes tratarlos igual.
+**Enlaces:**
 
-El 26 de noviembre salió un cubo «a prueba de futuro»: versionado, a menudo con Object Lock en modo GOVERNANCE, bloqueo de acceso público y una política que denegaba las acciones de S3 a un rol concreto de la cuenta. Si el cubo ya tiene una política, no la sustituyas a ciegas: guarda el JSON anterior e incorpora el *Statement* nuevo. También hubo que copiar las versiones buenas desde un cubo origen, el que todavía tenía historial, hacia el cubo seguro. Si un objeto tiene varias versiones, elige la que el enunciado considera buena, a menudo la que no está eliminada o la que tiene el contenido original, no la primera que salga sin mirarla.
+- Vídeo AWS: [AWS On Air ft. AWS Backup for S3 (re:Invent 2021)](https://www.youtube.com/watch?v=LC9iqPlUPFc)
+- Documentación: [Restaurar S3 con AWS Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-s3.html)
 
-En otro reto había que vaciar o borrar un cubo con Object Lock GOVERNANCE. Borrar desde la consola, o con un `delete` normal, falla. Solo se borra un cubo cuando el enunciado lo pide con claridad, y después de haber copiado lo que haya que conservar. Quien vaya a borrar un recurso lo dice antes al equipo y anota cómo estaba, porque un borrado no avisado puede dejar sin puntuar otro reto.
+### 1.10 Preguntas de quiz
 
-Para practicar, en el Learner Lab crea un cubo, activa el versionado, prueba una política *Deny* sobre un recurso que el laboratorio te deje usar y recorre en la consola Permissions (Block public access y Bucket policy), Properties (Versioning y Object Lock) y la lista de versiones de un objeto. Las órdenes concretas, ya adaptadas, están en la [chuleta](chuleta.md). Un vídeo útil de partida es [ATTA AWS Academy 02 S3](https://www.youtube.com/watch?v=OkGNAHtVCq8), de Profe Santos Cloud. En el canal no hay un vídeo de Object Lock; el procedimiento es el que queda recogido aquí y en la chuleta.
+Las preguntas de quiz se responden con un dato que está dentro del bucket o de los registros. Se pega tal cual aparece. Se puede practicar en el Learner Lab: lista un bucket y lee los objetos.
 
-```bash
-export AWS_PAGER=""
-S=$(printf '\052')
-echo "$S"
+**Qué piden:** responder con un dato exacto que está dentro del bucket o de los registros.
 
-cat > secure.json << EOF
-{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Principal":{"AWS":"arn:aws:iam::${ACCOUNT}:role/${ROLE}"},"Action":"s3:${S}","Resource":["arn:aws:s3:::${B}","arn:aws:s3:::${B}/${S}"]}]}
-EOF
+**Pasos:**
 
-# Obligatorio: el cat tiene que mostrar s3:* y el ARN del cubo con /*
-cat secure.json
+1. Pulsa **Listo** y lee la pregunta entera.
+2. Lista el bucket y lee los ficheros sin descargarlos. Cambia `<ACCOUNT_ID>` por el de tu cuenta y `<FICHERO>` por el nombre del objeto que te interese, el que sale al listar el bucket:
 
-aws s3api put-public-access-block --bucket "$B" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+    ```bash
+    aws s3 ls s3://unicorn-crew-<ACCOUNT_ID>/
+    aws s3 cp s3://unicorn-crew-<ACCOUNT_ID>/<FICHERO> -
+    ```
 
-aws s3api put-bucket-policy --bucket "$B" --policy file://secure.json
-```
+3. Para contar ficheros, cuenta solo los originales. Los `chaos_file_…` son señuelos del atacante.
+4. Si la pregunta va de los registros, usa el comando del reto 1.5.
+5. Pega el dato tal cual aparece, sin añadir texto.
 
-```bash
-for K in objeto1.txt objeto2.txt objeto3.txt; do
-  V=$(aws s3api list-object-versions --bucket "$ORIG" --prefix "$K" --query "Versions[?Key=='$K'].VersionId" --output text)
-  aws s3api copy-object --bucket "$B" --key "$K" --copy-source "${ORIG}/${K}?versionId=${V}"
-done
-```
+**Cómo comprobar:** el dato sale literal en el fichero o en el registro. Hazlo pronto: cada minuto del reto del rol cuenta.
 
-```bash
-python3 -c "
-import boto3
-b=boto3.resource('s3').Bucket('NOMBRE-DEL-CUBO')
-b.object_versions.delete(BypassGovernanceRetention=True)
-b.delete()
-"
-```
+## 2. Retos probables
 
-## AWS Backup y Resilience Hub
+Cada reto probable sigue el mismo orden: primero qué ves, después dónde miras y luego qué tocas.
 
-AWS Backup es el servicio de copias de seguridad. Sirve para restaurar datos cuando los objetos no están en el cubo, o no están utilizables, pero existe un punto de recuperación. El 26 de noviembre había que restaurar al cubo original, no a uno nuevo, con el rol de Restore o Backup que ya venía en la cuenta. No hace falta inventar un rol si ya existe uno de Backup. El recorrido es localizar la bóveda, el punto de recuperación y el trabajo de restauración, lanzarlo hacia el destino que pida el enunciado, esperar a que termine y comprobar que los objetos están en el cubo con el contenido pedido.
+### 2.1 Base de datos expuesta o sin acceso
 
-Las órdenes exactas de `start-restore-job` de aquella mañana no quedaron recopiladas. En el ensayo, lo útil es abrir la consola de AWS Backup y entender bóveda, punto de recuperación, rol y destino, sin inventar un procedimiento de entrega. La documentación oficial parte de [qué es AWS Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html). En el canal de Santos no hay un vídeo con ese título.
+El grupo de seguridad de la base de datos solo debe aceptar el tráfico de las instancias web, no de Internet. Se puede practicar en el Learner Lab: elige un tipo pequeño, porque consume créditos.
 
-AWS Resilience Hub evalúa si una aplicación cumple una política de resiliencia: copia de seguridad, alta disponibilidad y recuperación. El 26 de noviembre apareció con una aplicación de inventario. Los pasos exactos que pedía el reto (alta de la aplicación, política, evaluación, publicación del resultado, o solo un dato) no quedaron cerrados. No inventes un procedimiento: abre el servicio, recorre aplicación, política y evaluación, y entrega lo que pida el enunciado. La documentación de partida es [qué es AWS Resilience Hub](https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html). Tampoco hay en el canal de Santos un vídeo de este servicio; hay vídeos de «resiliencia de una red» en otro contexto, que no son este producto.
+- **Qué ves:** RDS (Relational Database Service) con `0.0.0.0/0` en su grupo de seguridad, accesible desde Internet, o la aplicación que no conecta.
+- **Dónde miras:** RDS, **Connectivity & security**: grupo de seguridad y *Publicly accessible*. EC2, **Security Groups**, entrada.
+- **Qué tocas:**
+    1. Borra la regla `0.0.0.0/0` del puerto del motor (3306 MySQL, 5432 PostgreSQL).
+    2. Añade una regla con origen el grupo de seguridad de las instancias web, no una IP.
+    3. Si lo piden, **Modify**, *Publicly accessible* en No.
+- **Comprobar:** la aplicación sigue conectando y desde Internet ya no.
 
-## Red, CIDR solapado y PrivateLink
+![Cadena de grupos de seguridad: ALB, instancias y base de datos, cada uno acepta solo al anterior](img/gameday-cadena-sg.svg){ width="800" }
 
-Una VPC es la red aislada de tu cuenta, con un rango de direcciones CIDR. El *peering* une dos VPC para que se enruten entre sí, y funciona cuando esos rangos no se pisan. Si dos VPC comparten el mismo CIDR, el *peering* y una tabla de rutas clásica no sirven, porque las direcciones se solapan y no hay forma limpia de decidir a qué red va cada paquete. AWS PrivateLink resuelve ese caso: expone un servicio de una VPC a otra sin mezclar las tablas de rutas.
+- Apuntes: [Security Groups y NACL](../03-redes-entrega-contenido/tema3.md#security-groups-frente-a-nacl), [RDS](../06-bases-de-datos/tema6.md#relacionales-rds-y-aurora)
+- Vídeo Santos: [RDSPrivateSubnet EC2LInux](https://www.youtube.com/watch?v=4X1f23RpBG0)
+- Documentación: [Grupos de seguridad de la VPC](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 
-El dibujo es este. La VPC proveedora coloca un Network Load Balancer (NLB, balanceador de carga de red) delante del servicio, que el 26 de noviembre era el Application Load Balancer (ALB, balanceador de carga de aplicación) de la aplicación, y publica un *endpoint service*. La VPC consumidora crea un *interface endpoint* que apunta a ese servicio. El tráfico entra por el *endpoint*, en las subredes que indique el enunciado, y llega al NLB del proveedor. El ALB reparte tráfico HTTP o HTTPS; el NLB, tráfico TCP (*Transmission Control Protocol*), y es el que se usa en PrivateLink. Antes de seguir, comprueba que los destinos del NLB están *healthy*.
+### 2.2 Inyección SQL: WAF
 
-Los pasos que se siguieron, ya sin los identificadores de aquella cuenta, son estos. Primero se comprueba el NLB del proveedor: nombre, oyente (allí, TCP 80) y que el destino está sano. Después se comprueba o se crea el *endpoint service* asociado a ese NLB y se copia el nombre de servicio completo, de la forma `com.amazonaws.vpce.<region>.vpce-svc-...`. En la VPC consumidora se crea el *interface endpoint* en las subredes del enunciado, con un grupo de seguridad (*security group*) que admite el puerto del servicio desde el rango interno que use la aplicación; en noviembre se abrió desde `10.0.0.0/8`. Sin esa regla de entrada, el *endpoint* existe pero no responde. Si el proveedor no acepta la conexión automáticamente, hay que aceptarla en el *endpoint service*. Lo que se entrega es casi siempre una URL o un nombre DNS (*Domain Name System*) del *endpoint*, no un arreglo extra que no se haya pedido.
+WAF (Web Application Firewall) se asocia al ALB y bloquea la inyección SQL con un grupo de reglas administradas. No está confirmado que WAF esté permitido en el Learner Lab. Practícalo en este laboratorio guiado de Skill Builder, que no es el enunciado del evento: [Secure Web Applications with AWS WAF](https://skillbuilder.aws/learn/XACP1DFC8X/lab--secure-web-applications-with-aws-waf/RWANA1EX1F).
 
-Quedó un último escollo. El NLB puede tener un grupo de seguridad que, por defecto, sigue aplicando sus reglas al tráfico que llega por PrivateLink y lo bloquea aunque el destino esté sano. Si el NLB tiene grupo de seguridad, hay que dejar de forzar esas reglas sobre ese tráfico. El nombre de la opción en la CLI es `--enforce-security-group-inbound-rules-on-private-link-traffic off`. Si el NLB no tiene grupo de seguridad, esa orden no aplica. Después conviene esperar un minuto y volver a enviar la URL. Este paso se dejó propuesto al final de la sesión del 26; no está confirmado aquí si el envío llegó a puntuar.
+- **Qué ves:** una URL como `?id=1' OR '1'='1` devuelve datos.
+- **Dónde miras:** WAF (Web Application Firewall, cortafuegos de aplicaciones web) & Shield, **Web ACLs**, ámbito *Regional* y la región del ALB.
+- **Qué tocas:**
+    1. **Create web ACL**, recurso: el ALB.
+    2. **Add rules**, *AWS managed rule groups*, **SQL database** (`AWSManagedRulesSQLiRuleSet`), acción *Block*.
+    3. Acción por defecto: *Allow*.
+- **Comprobar:** cambia `<ALB_DNS>` por el nombre DNS del ALB (EC2, Load Balancers, el balanceador). `curl -s -o /dev/null -w "%{http_code}\n" "http://<ALB_DNS>/?id=1%27%20OR%20%271%27=%271"` devuelve 403.
+- Vídeo Santos: [WAF](https://www.youtube.com/watch?v=AdsIP9P6wT8)
+- Documentación: [Grupos de reglas administradas por caso de uso](https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html)
 
-Santos tiene un vídeo de [VPC Peering](https://www.youtube.com/watch?v=3Ar4aylRoIQ) y otro de [VPC Endpoint hacia S3](https://www.youtube.com/watch?v=0LGGCKAWZYo). El *peering* no era la solución el 26 de noviembre, precisamente por el CIDR solapado. No apliques un vídeo de *peering* a un reto de PrivateLink sin leer el enunciado. El de *VPC Endpoint* hacia S3 es lo más cercano que hay en el canal, pero no es un *endpoint service* de NLB entre dos VPC. Para entender la red de partida sirven [VPC](https://www.youtube.com/watch?v=u0Kh0JRK4zk) y [VPC Networking](https://www.youtube.com/watch?v=2J14fVuWvoI). La documentación oficial parte de [qué es AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html).
+### 2.3 ALB con error 502 o 503
 
-```bash
-export AWS_PAGER=""
-NLB=$(aws elbv2 describe-load-balancers --names NOMBRE-DEL-NLB --query "LoadBalancers[0].LoadBalancerArn" --output text)
-SG=$(aws elbv2 describe-load-balancers --names NOMBRE-DEL-NLB --query "LoadBalancers[0].SecurityGroups" --output text)
-echo "SG del NLB: $SG"
-# Si SG sale vacío, no hay nada que tocar en este paso
-if [ -n "$SG" ]; then
-  aws elbv2 set-security-groups \
-    --load-balancer-arn "$NLB" \
-    --security-groups $SG \
-    --enforce-security-group-inbound-rules-on-private-link-traffic off
-fi
-```
+El ALB reparte el tráfico hacia las instancias. Un 502 o un 503 casi siempre es el destino o su grupo de seguridad, no el balanceador. Se puede practicar en el Learner Lab.
 
-## Escalabilidad, seguridad, monitorización y costes
+- **Qué ves:** 502 (el destino responde mal) o 503 (no hay destinos sanos).
+- **Dónde miras:** EC2, **Target Groups**, pestaña **Targets** (estado) y **Health checks** (ruta y puerto).
+- **Qué tocas:**
+    1. Corrige la ruta o el puerto del health check.
+    2. En el SG de las instancias, entrada del puerto de la aplicación desde el SG del ALB.
+    3. Entra en la instancia y arranca el servicio: `sudo systemctl status nginx` y `sudo systemctl start nginx`.
+- **Comprobar:** los destinos pasan a *healthy* y `curl http://<ALB_DNS>` devuelve la web. El `<ALB_DNS>` es el nombre DNS del ALB.
+- Apuntes: [Elastic Load Balancing](../08-escalado-monitoreo-cierre/tema8.md#elastic-load-balancing)
+- Vídeo Santos: [ALB EC2](https://www.youtube.com/watch?v=GnUVpchf4Q0)
+- Documentación: [Solución de problemas del ALB](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html)
 
-La web del campeonato no publica el enunciado de la final. Sí anuncia las competencias que pone por delante: escalabilidad, seguridad, resiliencia, monitorización y optimización de costes, además del diseño de arquitecturas (también contenedores y bases de datos), la resolución de incidencias ante fallos simulados y la automatización con infraestructura como código, AWS CloudFormation o Terraform. Recomiendan laboratorios de EC2 (*Elastic Compute Cloud*, cómputo con máquina virtual), Lambda, S3, DynamoDB y CloudFormation. Eso no es el enunciado; es la lista sobre la que conviene tener las ideas claras si te queda tiempo después de S3, Backup, Resilience Hub y PrivateLink.
+### 2.4 Auto Scaling
 
-La escalabilidad, en la práctica, suele ser un Auto Scaling Group detrás de un ALB: el balanceador reparte el tráfico y el grupo cambia el número de instancias según la carga. Lo que hay que comprobar es que los destinos están *healthy* y que el grupo de seguridad del balanceador y el de las instancias se entienden. En el Learner Lab puedes montar un balanceador con dos máquinas y ver la comprobación de estado en verde, como ya dice la [guía](gameday-2026.md#si-te-sobra-tiempo). De Santos sirven [ALB ASG PublicSubnet](https://www.youtube.com/watch?v=GqRMAwo6QRA) y [ALB ASG PrivateSubnet](https://www.youtube.com/watch?v=n7y_bhgNEJA).
+Auto Scaling mantiene el número de instancias según la carga. Hacen falta un mínimo de dos y subredes en dos zonas. Se puede practicar en el Learner Lab.
 
-En seguridad, además de las políticas de S3, vuelve a IAM, al cifrado y al WAF (*Web Application Firewall*, cortafuegos de aplicaciones web). El WAF inspecciona la petición antes de que llegue a los servidores, y hay que asociarlo al balanceador correcto. CloudWatch recoge métricas, registros y alarmas de los recursos; CloudTrail registra las llamadas a la API (*Application Programming Interface*). No son lo mismo: CloudWatch responde a qué ha pasado en el servicio, y CloudTrail, a quién ha llamado a la API de AWS. Esa diferencia ya está en la [guía](gameday-2026.md#si-te-piden-esto-mira-aqui). Un vídeo de conjunto es [CloudWatch, CloudTrail y EventBridge](https://www.youtube.com/watch?v=T_Pz1ksb9ng). Los costes entran en la eficiencia de la solución: no se trata de gastar lo mínimo a ciegas, sino de usar el servicio adecuado y no dejar recursos de más.
+- **Qué ves:** una sola instancia, la aplicación cae con carga o el grupo no escala.
+- **Dónde miras:** EC2, **Auto Scaling Groups**, pestañas **Activity**, **Monitoring** y **Details** (mínimo, deseado, máximo).
+- **Qué tocas:**
+    1. Mínimo 2 y subredes en dos zonas.
+    2. **Automatic scaling**, política *Target tracking* sobre CPU al 50 %.
+    3. Plantilla de lanzamiento correcta y grupo de destino del ALB asociado.
+- **Comprobar:** en **Activity** aparece una instancia nueva al subir la carga y el grupo mantiene el mínimo.
+- Apuntes: [Auto Scaling](../08-escalado-monitoreo-cierre/tema8.md#auto-scaling)
+- Vídeo Santos: [ALB ASG PublicSubnet](https://www.youtube.com/watch?v=GqRMAwo6QRA)
+- Documentación: [Target tracking](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)
 
-Si aún te queda tiempo, Lambda ejecuta código cuando ocurre un evento, DynamoDB es la base de datos NoSQL que recomiendan ensayar junto a S3, y CloudFormation permite describir la infraestructura como código. Los contenedores son ampliación: no hace falta recorrerlos enteros si el tiempo es corto. De Santos, [Lambda 101](https://www.youtube.com/watch?v=TIeUbq4bCOU), [DynamoDB](https://www.youtube.com/watch?v=j1VL7ctuerw) y [Cloudformation 101](https://www.youtube.com/watch?v=Ff1lzmHuW_M) bastan como primera pasada.
+### 2.5 Registros, alarma y aviso
 
-## Lo que salió el 26 de noviembre, además de S3, Backup y PrivateLink
+CloudWatch concentra los registros y las métricas. La alarma avisa por un tema de SNS cuando se cruza el umbral. Se puede practicar en el Learner Lab.
 
-Los nombres de aquella cuenta (aplicaciones, cubos, objetos) no servirán el 17. Lo que hay que retener es el servicio, la idea y el tipo de orden. Quedó documentado el trabajo sobre una de las cuentas de aquella mañana; no está confirmado, reto a reto, qué se llegó a entregar.
+- **Qué ves:** piden encontrar un error en los registros o avisar cuando algo pase.
+- **Dónde miras:** CloudWatch, **Logs**, **Log groups**, **Logs Insights**.
+- **Qué tocas:**
+    1. Logs Insights, elige el grupo y ejecuta:
 
-Además de los patrones de S3, Backup, Resilience Hub y PrivateLink que ya has leído, en la clasificación hubo preguntas tipo trivia: puntos rápidos si se conoce el servicio o el dato. El enunciado y las respuestas no quedaron recopilados. No las dejes para el final de la mañana; suelen resolverse en poco tiempo si alguien las lee en cuanto salen.
+        ```
+        fields @timestamp, @message
+        | filter @message like /ERROR/
+        | sort @timestamp desc
+        | limit 20
+        ```
 
-## Cómo organizaros el 17
+    2. **Alarms**, **Create alarm**: elige la métrica y el umbral.
+    3. Acción: tema de SNS (Simple Notification Service). Crea una suscripción de correo y confirma el correo recibido.
+- **Comprobar:** fuerza la alarma y mira que llega el aviso. Cambia `<ALARMA>` por el nombre de la alarma que acabas de crear:
 
-Las bases dicen que el trabajo en equipo se observa durante la jornada final: hay que verse coordinados, no solo acertar el clic. El reparto de la [guía](gameday-2026.md#roles-de-cada-equipo) sigue valiendo, y quien lea los retos puede cambiarlo cuando vea el tablero. La diferencia es que el 17 hay que encajar ese reparto en dos máquinas.
+    ```bash
+    aws cloudwatch set-alarm-state --alarm-name <ALARMA> --state-value ALARM --state-reason prueba
+    ```
 
-Si sois cuatro personas, IESMADAWS, una persona lee cada reto entero, apunta la pregunta literal, lleva el reloj y la hoja de cambios. Otra se queda con los registros: CloudWatch y, si el enunciado habla de llamadas a la API, CloudTrail. Otra lleva la red, los balanceadores, los grupos de seguridad, el WAF y PrivateLink. La cuarta se queda con los datos y los cubos (S3, Backup, Object Lock) y con el entorno de desarrollo solo si el enunciado habla de código. En la práctica, cada ordenador lo comparten dos roles que se hablen, por ejemplo red con registros, y cubos con quien lleva la hoja.
+- Apuntes: [Monitorización](../08-escalado-monitoreo-cierre/tema8.md#monitorizacion)
+- Vídeo Santos: [CloudWatch - CloudTrail - EventBridge](https://www.youtube.com/watch?v=T_Pz1ksb9ng)
+- Documentación: [Analizar registros con Logs Insights](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html), [Alarmas de CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ConsoleAlarms.html)
 
-Si sois dos personas, IESMAWSMIR, una lleva la seguridad y la red (VPC, grupos de seguridad, balanceadores y PrivateLink). La otra, la monitorización, los registros y los cubos. Os turnáis la lectura en voz alta de cada reto. El recurso lo toca una sola persona; la otra comprueba y anota. Si una lleva un cuarto de hora atascada, la otra echa una mano y vuelve a su lista.
+### 2.6 AccessDenied
 
-Quien toque S3 o Backup y quien toque PrivateLink conviene que hayan practicado las órdenes de la [chuleta](chuleta.md) al menos una vez antes del 17, aunque los nombres cambien. Durante la mañana, quien vaya a borrar un recurso lo dice antes y anota cómo estaba. Después de cada cambio, alguien comprueba el recurso o carga la web. Si un reto lleva un cuarto de hora sin avanzar, se anota dónde se ha quedado y se pasa a otro; la pista se valora entonces, no al primer atasco. Si un juez pide una explicación, el equipo tiene que poder darla.
+AccessDenied sale cuando el rol no tiene la acción o hay un Deny en el recurso. Un Deny gana siempre a un Allow. En el Learner Lab solo puedes practicarlo en parte: no puedes crear usuarios; sí puedes chocar con las denegaciones de LabRole.
 
-## El día 17, al entrar
+- **Qué ves:** `is not authorized to perform: <acción> on resource: <recurso>`.
+- **Dónde miras:** quién eres (`aws sts get-caller-identity`), IAM, el rol, **Permissions**, y la política del recurso (bucket).
+- **Qué tocas:**
+    1. Añade al rol solo la acción y el recurso que dice el mensaje.
+    2. Si hay un `Deny` en la política del recurso, quítalo o limítalo: un `Deny` gana siempre.
+- **Comprobar:** repite el mismo comando y ya no da error.
+- Apuntes: [IAM](../02-seguridad-iam/tema2.md#iam-quien-puede-hacer-que)
+- Documentación: [Solucionar errores de acceso denegado](https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html)
 
-Cierra otras cuentas de AWS del navegador antes de abrir la del evento, si usas una máquina que no sea de la organización o si el navegador trae otra sesión. Comprueba que la sesión es la del equipo y que la región de la barra es la del evento. Escucha el *kickoff*, lee todos los retos, anota qué se entrega en cada uno y cuántos puntos vale, y repartid el trabajo en los dos ordenadores antes de modificar nada. Arranca CloudShell con `export AWS_PAGER=""` y `S=$(printf '\052')` a mano, para no volver a perder el asterisco. Localiza el canal de soporte de la organización por si falla el acceso.
+### 2.7 Lambda que falla
 
-Siguen pendientes de confirmar con la organización la hora de llegada, la identificación o las autorizaciones, si se puede llevar esta guía o la chuleta en papel, y si se puede llevar un portátil de reserva. Llevarlo no es un requisito oficial. El mapa de la sede está en la [web del campeonato](https://gameday2026.org/). Las credenciales se quedan en el equipo: no se reenvían por el móvil ni se pegan en un repositorio.
+Lambda ejecuta código sin servidor. Si falla, el motivo está en los registros: tiempo, permiso o red. Se puede practicar en el Learner Lab; el rol de la función es LabRole.
 
-## Material de apoyo
+- **Qué ves:** error en la ejecución o *Task timed out*.
+- **Dónde miras:** Lambda, la función, pestaña **Monitor**, **View CloudWatch logs**. Pestaña **Configuration**: *Timeout*, *Memory*, *Environment variables*, *Permissions*.
+- **Qué tocas:**
+    1. Lee la última línea de error en los registros.
+    2. Sube el *Timeout* si agota el tiempo.
+    3. Añade al rol de ejecución el permiso que falte.
+    4. Si la función está en una VPC y no responde, falta salida: ver 2.9.
+- **Comprobar:** pestaña **Test**, ejecuta y mira el resultado.
+- Apuntes: [AWS Lambda](../04-computo-serverless/tema4.md#aws-lambda)
+- Vídeo Santos: [Lambda 101](https://www.youtube.com/watch?v=TIeUbq4bCOU)
+- Documentación: [Solución de problemas de Lambda](https://docs.aws.amazon.com/lambda/latest/dg/lambda-troubleshooting.html)
 
-La [guía de la clasificación](gameday-2026.md) sigue siendo el material de roles, primeros minutos, tabla «si te piden esto» y reglas de oro. La [chuleta](chuleta.md) concentra órdenes, trampas y la checklist. La web oficial del campeonato está en [gameday2026.org](https://gameday2026.org/), con las [fases](https://gameday2026.org/fases), las [bases](https://gameday2026.org/bases) y la página [qué es una GameDay](https://gameday2026.org/gameday).
+### 2.8 Restaurar RDS o DynamoDB
 
-Los vídeos de apoyo del canal [Profe Santos Cloud](https://www.youtube.com/@ProfeSantosCloud) están, para el arranque, en la [lista de la guía](gameday-2026.md#videos-de-apoyo). Hay que filtrar: buena parte del contenido reciente del canal es de Azure, Foundry e IA, y no sirve para este campeonato. El material de AWS está sobre todo en las listas de reproducción, no en los vídeos de la portada del canal. No se ha encontrado en el canal ningún vídeo cuyo título sea PrivateLink, AWS Backup u Object Lock, ni ninguno que trate AWS Resilience Hub.
+Restaurar RDS o DynamoDB crea un recurso nuevo. Hay que apuntar la aplicación al endpoint o al nombre de tabla nuevos. Se puede practicar en el Learner Lab, pero la restauración consume créditos.
 
-Para ensayar, además del Learner Lab, la organización recomienda [AWS Educate](https://aws.amazon.com/es/education/awseducate/), [AWS Academy](https://aws.amazon.com/es/training/awsacademy/), [AWS Skill Builder](https://skillbuilder.aws/) y la documentación oficial. Lo que no sea gratuito hay que comprobarlo en la propia plataforma antes de abrirlo.
+- **Qué ves:** datos borrados o corruptos y piden recuperarlos.
+- **Dónde miras:** RDS, **Snapshots** y **Automated backups**. DynamoDB, **Backups** y **Point-in-time recovery**.
+- **Qué tocas:**
+    1. RDS: **Restore snapshot** o **Restore to point in time**. Crea una instancia **nueva** con otro identificador.
+    2. Asigna el mismo grupo de subredes y el SG de la original.
+    3. Apunta la aplicación al endpoint nuevo.
+    4. DynamoDB: **Restore** crea una tabla nueva. Cambia el nombre de la tabla en la aplicación.
+- **Comprobar:** estado `Available` (RDS) o `Active` (DynamoDB) y los datos esperados.
+- Apuntes: [RDS](../06-bases-de-datos/tema6.md#relacionales-rds-y-aurora)
+- Documentación: [Restaurar RDS a un momento dado](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html), [DynamoDB, recuperación en un momento dado](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery.html)
+
+### 2.9 VPC sin salida o sin acceso a S3
+
+Una subred privada sale a Internet por una NAT, y a S3 puede ir por un endpoint de tipo gateway, sin salir a Internet. Se puede practicar en el Learner Lab.
+
+- **Qué ves:** una instancia privada no llega a Internet o no llega a S3.
+- **Dónde miras:** VPC, **Route tables** de la subred: `0.0.0.0/0` hacia NAT (privada) o IGW (pública). La NAT debe estar en una subred pública con ruta al IGW.
+- **Qué tocas:**
+    1. Añade la ruta que falte.
+    2. Para S3 sin Internet: VPC, **Endpoints**, **Create**, servicio `com.amazonaws.us-east-1.s3`, tipo *Gateway*, marca las tablas de las subredes privadas.
+- **Comprobar:** `aws s3 ls` desde la instancia funciona y la tabla muestra una ruta al endpoint.
+- Apuntes: [VPC](../03-redes-entrega-contenido/tema3.md#vpc-tu-red-virtual-en-una-region)
+- Vídeo Santos: [VPC Endpoint - S3 - EC2](https://www.youtube.com/watch?v=0LGGCKAWZYo)
+- Documentación: [Endpoints de gateway para S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)
+
+### 2.10 Costes
+
+Cost Explorer agrupa el gasto por servicio. No está confirmado que Cost Explorer esté disponible en el Learner Lab. Sí puedes mirar la barra de presupuesto del propio lab.
+
+- **Qué ves:** piden reducir el gasto o encontrar qué recurso es caro.
+- **Dónde miras:** Billing and Cost Management, **Cost Explorer**, agrupado por servicio. Después EC2 (instancias paradas con discos, IP elásticas libres), NAT Gateways, snapshots antiguos.
+- **Qué tocas:**
+    1. Termina o borra lo que no se usa.
+    2. Reduce el tamaño de las instancias sobredimensionadas.
+    3. Crea un presupuesto en **Budgets** si lo piden.
+- **Comprobar:** el recurso desaparece de la lista y el gasto previsto baja.
+- Vídeo Santos: [AWS Pricing and Cost](https://www.youtube.com/watch?v=yE_eIvXQaJw)
+- Documentación: [Qué es Cost Management](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html)
+
+### 2.11 Cifrado con KMS (Key Management Service)
+
+KMS gestiona las claves de cifrado. Si un objeto no se lee, casi siempre falta `kms:Decrypt` o `GenerateDataKey` en el rol. Se puede practicar en el Learner Lab.
+
+- **Qué ves:** un bucket o disco sin cifrar, o `AccessDenied` con `kms:Decrypt`.
+- **Dónde miras:** S3, el bucket, **Properties**, **Default encryption**. KMS (gestión de claves), **Customer managed keys**, política de la clave.
+- **Qué tocas:**
+    1. Activa **Default encryption** con SSE-KMS (o SSE-S3 si no piden clave propia).
+    2. Si falla por la clave: añade `kms:Decrypt` y `kms:GenerateDataKey` al rol, o al rol como usuario de la clave en su política.
+- **Comprobar:** sube un objeto y mira que en sus propiedades aparece el cifrado.
+- Apuntes: [S3](../05-almacenamiento/tema5.md#amazon-s3)
+- Documentación: [Cifrado SSE-KMS en S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)
