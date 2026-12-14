@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="250" viewBox="0 0 800 250" role="img" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Pasos del lab de EBS: crear el volumen, adjuntarlo, darle formato, montarlo y trabajar con instantáneas</title>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#232F3E"/></marker></defs>
+<rect width="800" height="250" fill="#F7F9FC"/>
+<text x="400" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#232F3E">Lab del Módulo 7: trabajo con EBS</text>
+<rect x="15" y="40" width="610" height="170" rx="6" fill="#E6F2F8" stroke="#147EBA" stroke-dasharray="6 4"/>
+<text x="28" y="58" font-size="12" font-weight="600" fill="#0F5A85">Misma AZ que la instancia (por ejemplo, us-east-1a)</text>
+<g font-size="11" fill="#232F3E" text-anchor="middle">
+<rect x="30" y="80" width="130" height="100" rx="6" fill="#FFFFFF" stroke="#ED7100"/>
+<text x="95" y="104" font-size="12" font-weight="600">1. Crear</text><text x="95" y="124">volumen gp3</text><text x="95" y="140">en la AZ de</text><text x="95" y="156">la instancia</text>
+<rect x="180" y="80" width="130" height="100" rx="6" fill="#FFFFFF" stroke="#ED7100"/>
+<text x="245" y="104" font-size="12" font-weight="600">2. Adjuntar</text><text x="245" y="124">(attach) a la EC2:</text><text x="245" y="140">el SO ve un</text><text x="245" y="156">disco nuevo</text>
+<rect x="330" y="80" width="130" height="100" rx="6" fill="#FFFFFF" stroke="#ED7100"/>
+<text x="395" y="104" font-size="12" font-weight="600">3. Formatear</text><text x="395" y="124">crear el sistema</text><text x="395" y="140">de ficheros</text><text x="395" y="156">(mkfs)</text>
+<rect x="480" y="80" width="130" height="100" rx="6" fill="#FFFFFF" stroke="#ED7100"/>
+<text x="545" y="104" font-size="12" font-weight="600">4. Montar</text><text x="545" y="124">en una ruta</text><text x="545" y="140">(mount) y escribir</text><text x="545" y="156">datos de prueba</text>
+<rect x="650" y="80" width="135" height="100" rx="6" fill="#E9F3E6" stroke="#7AA116"/>
+<text x="717" y="104" font-size="12" font-weight="600">5. Instantánea</text><text x="717" y="124">copia guardada</text><text x="717" y="140">en la región; se</text><text x="717" y="156">restaura en un</text><text x="717" y="172">volumen nuevo</text>
+</g>
+<g stroke="#232F3E" stroke-width="1.5" fill="none" marker-end="url(#f)">
+<line x1="160" y1="130" x2="178" y2="130"/><line x1="310" y1="130" x2="328" y2="130"/><line x1="460" y1="130" x2="478" y2="130"/><line x1="610" y1="130" x2="648" y2="130"/>
+</g>
+<text x="400" y="236" text-anchor="middle" font-size="11" fill="#545B64">Los pasos 1 a 4 ocurren dentro de una AZ; la instantánea no depende de ella y puede restaurarse en cualquier AZ de la región.</text>
+</svg>
