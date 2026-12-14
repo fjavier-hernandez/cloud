@@ -5,12 +5,12 @@ description: S3, EBS, EFS, FSx, clases de almacenamiento y movimiento de datos (
 
 # Tema 5. Almacenamiento
 
-En el Tema 4 decidiste dónde se ejecuta la API de tu proyecto; en este tema decides **dónde viven sus datos**. Una aplicación web guarda cosas muy distintas: el sistema operativo (SO) y el código de la máquina virtual, las fotos que suben los usuarios, el front estático, los registros o las copias de la base de datos. Para todo ello AWS no ofrece un único «disco en la nube», sino tres formas de almacenar que se comportan de manera diferente: el **bloque**, que el SO ve como un disco; el **archivo**, una carpeta de red que comparten varias máquinas; y el **objeto**, un fichero completo al que se llega por HTTP (*Hypertext Transfer Protocol*, protocolo de transferencia de hipertexto).
+En el Tema 4 decidiste dónde se ejecuta la API de tu proyecto; en este tema decides **dónde viven sus datos**. Una aplicación web maneja cinco tipos de datos con necesidades distintas: el sistema operativo (SO) y el código de la máquina virtual, los ficheros que suben los usuarios, el front estático, los registros (*logs*) y las copias de seguridad de la base de datos. Para todo ello AWS no ofrece un único «disco en la nube», sino tres formas de almacenar que se comportan de manera diferente: el **bloque**, que el SO ve como un disco; el **archivo**, una carpeta de red que comparten varias máquinas; y el **objeto**, un fichero completo al que se llega por HTTP (*Hypertext Transfer Protocol*, protocolo de transferencia de hipertexto).
 
-Elegir bien entre ellas evita el error más típico de un proyecto de DAW: guardar las fotos de los usuarios en la carpeta `uploads/` de la propia instancia [EC2](../04-computo-serverless/tema4.md#ec2) y descubrir, al añadir una segunda instancia o al terminar la primera, que las fotos ya no están. Por eso a lo largo del tema verás tres servicios principales, [S3](#s3) (*Simple Storage Service*, servicio simple de almacenamiento) para objetos, [EBS](#ebs) (*Elastic Block Store*, almacenamiento de bloques elástico) para bloques y [EFS](#efs) (*Elastic File System*, sistema de ficheros elástico) para archivos. Este tema corresponde al **Módulo 7** de *AWS Academy Cloud Foundations*, y los términos clave están en el [glosario](#glosario).
+Elegir bien entre ellas evita el error más frecuente en los proyectos de DAW: guardar las fotos de los usuarios en la carpeta `uploads/` de la propia instancia [EC2](../04-computo-serverless/tema4.md#ec2) y descubrir, al añadir una segunda instancia o al terminar la primera, que las fotos ya no están. Por eso a lo largo del tema verás tres servicios principales, [S3](#s3) (*Simple Storage Service*, servicio simple de almacenamiento) para objetos, [EBS](#ebs) (*Elastic Block Store*, almacenamiento de bloques elástico) para bloques y [EFS](#efs) (*Elastic File System*, sistema de ficheros elástico) para archivos. Este tema corresponde al **Módulo 7** de *AWS Academy Cloud Foundations*, y los términos clave están en el [glosario](#glosario).
 
 !!! tip "Al empezar"
-    Empieza por el [cuestionario inicial](#cuestionario-inicial). En el Tema 4 viste que el disco de una EC2 es un volumen EBS que puede borrarse al terminar la instancia; aquí aprendes qué conviene guardar en ese disco, qué conviene sacar a S3 y qué ocurre con los datos cuando la instancia desaparece.
+    Empieza por el [cuestionario inicial](#cuestionario-inicial). En el Tema 4 viste que el disco de una EC2 es un volumen EBS que puede borrarse al terminar la instancia; aquí aprendes qué datos van en ese disco, cuáles van en S3 y qué ocurre con los datos cuando la instancia desaparece.
 
 ## Propuesta didáctica
 
@@ -45,7 +45,7 @@ Las bases de datos, que también forman parte del RA4, se desarrollan en el [Tem
     1. ¿**S3** es el disco del sistema operativo de una EC2 o un almacén de **objetos** al que se accede por API (*Application Programming Interface*, interfaz de programación de aplicaciones) o por HTTP?
     2. ¿Cuándo usarías un volumen **EBS** en lugar de subir los ficheros a un *bucket* (cubo) de S3?
     3. Dos EC2 en **zonas de disponibilidad** (AZ, *Availability Zone*) distintas necesitan montar la **misma carpeta**: ¿EBS o **EFS**?
-    4. Si terminas la instancia, ¿qué suele pasar con los datos que solo estaban en el disco raíz y de los que no hiciste ninguna instantánea?
+    4. Si terminas la instancia, ¿qué ocurre con los datos que solo estaban en el disco raíz y de los que no hiciste ninguna instantánea?
     5. ¿Por qué la **transferencia de datos de salida** (lo que AWS llama *egress*) puede disparar la factura aunque el almacenamiento parezca barato?
 
 Este cuestionario es solo para ti: te ayuda a ver qué dominas ya y qué te falta antes o mientras lees el tema. No se entrega en Aules; respóndelo con lo que sepas y, cuando quieras contrastar, abre el bloque **Soluciones (autoevaluación)** debajo o el índice en [Soluciones](../90-soluciones/soluciones.md).
@@ -61,7 +61,7 @@ Este cuestionario es solo para ti: te ayuda a ver qué dominas ya y qué te falt
 
 4. El volumen raíz trae activado por defecto *DeleteOnTermination*, así que se borra con la instancia y los datos **se pierden** si no hay una instantánea o una AMI (*Amazon Machine Image*, imagen de máquina de Amazon) que los conserve.
 
-5. Porque AWS cobra el tráfico que sale hacia internet. Un *bucket* que sirve muchos gigabytes directamente a los usuarios puede costar más en transferencia que en almacenamiento; poner delante una CDN (*Content Delivery Network*, red de distribución de contenidos) como CloudFront suele reducir ese coste.
+5. Porque AWS cobra el tráfico que sale hacia internet. Un *bucket* que sirve cientos de gigabytes al mes directamente a los usuarios puede costar más en transferencia que en almacenamiento. Poner delante una CDN (*Content Delivery Network*, red de distribución de contenidos) como CloudFront reduce ese coste, porque la transferencia de S3 a CloudFront no se cobra y CloudFront incluye en su capa gratuita 1 TB de salida al mes.
 
 </details>
 
@@ -71,7 +71,7 @@ Este cuestionario es solo para ti: te ayuda a ver qué dominas ya y qué te falt
 
 Antes de estudiar los servicios uno a uno, conviene fijar la idea que los ordena todos: **cómo accede la aplicación a los datos**. Piensa otra vez en la API de tu proyecto. En primer lugar, necesita un disco donde vivan el SO, Node o PHP y el propio código; el SO ve ese disco como un dispositivo, igual que el SSD de tu portátil, y eso es [almacenamiento de bloques](#almacenamiento-de-bloques). En segundo lugar, guarda las fotos de perfil y los PDF que suben los usuarios, que la aplicación escribe y lee como ficheros completos a través de una API; eso es [almacenamiento de objetos](#almacenamiento-de-objetos).
 
-Por último, a veces varias instancias necesitan trabajar a la vez sobre la misma carpeta, igual que los equipos de una oficina comparten una carpeta del servidor de la red local, y eso es [almacenamiento de archivos](#almacenamiento-de-archivos). Cada una de estas tres necesidades apunta a un servicio distinto, y la tabla siguiente las compara.
+Por último, cuando varias instancias necesitan trabajar a la vez sobre la misma carpeta, igual que los equipos de una oficina comparten una carpeta del servidor de la red local, se usa [almacenamiento de archivos](#almacenamiento-de-archivos). Cada una de estas tres necesidades apunta a un servicio distinto, y la tabla siguiente las compara.
 
 | Estilo | Unidad | Servicio | Cómo se accede | ¿Se comparte entre instancias? | Ámbito | Caso del proyecto de DAW |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ Por último, a veces varias instancias necesitan trabajar a la vez sobre la mism
 | **Bloque** | Volumen | **EBS** | Disco montado en el SO de **una** EC2 | No, una instancia de la misma AZ | Una AZ | Disco del sistema, datos locales de esa máquina virtual |
 | **Archivo** | Ficheros en una carpeta de red (NFS o SMB) | **EFS**, **FSx** | Carpeta de red montada | Sí, varias EC2 a la vez | Región (varias AZ) | Carpeta `uploads/` compartida si la aplicación no puede usar S3 |
 
-La tabla resume las diferencias, pero la pregunta que decide casi siempre es si el dato pertenece a **una máquina** o a **la aplicación**. El disco del sistema pertenece a una instancia concreta y puede desaparecer con ella; las fotos de los usuarios, en cambio, pertenecen a la aplicación y tienen que sobrevivir aunque cambies, multipliques o borres las instancias. Por eso lo primero suele ir en EBS y lo segundo en S3, mientras que EFS queda para los casos en los que el programa necesita, sí o sí, ver una carpeta compartida.
+La tabla resume las diferencias, pero el criterio que decide es si el dato pertenece a **una máquina** o a **la aplicación**. El disco del sistema pertenece a una instancia concreta y puede desaparecer con ella; las fotos de los usuarios, en cambio, pertenecen a la aplicación y tienen que sobrevivir aunque cambies, multipliques o borres las instancias. Por eso el disco del sistema va en EBS y los ficheros de los usuarios, en S3, mientras que EFS se reserva para los programas que requieren una carpeta compartida montada en el sistema de ficheros.
 
 <figure markdown="span">
 ![Almacenamiento: S3 (objeto), EBS (bloque) y EFS (archivo)](../img/diagramas/almacenamiento-opciones.svg){ width="800" }
@@ -103,16 +103,16 @@ La tabla resume las diferencias, pero la pregunta que decide casi siempre es si 
 
 **[Amazon S3](#s3)** es el servicio de almacenamiento de objetos de AWS. Un **[objeto](#objeto)** es un fichero completo, como una foto, un PDF o un ZIP, junto con sus metadatos (tipo de contenido, fecha o etiquetas), y se identifica con una **[clave](#clave-s3)** (*key*), un nombre del estilo `uploads/user-42/avatar.jpg` que parece una ruta aunque no haya carpetas reales. Los objetos se guardan dentro de un **[bucket](#bucket)** (cubo), que se crea en una región concreta y cuyo nombre es único en todo AWS. Además, el *bucket* no tiene un tamaño que debas reservar: crece con lo que guardas y pagas por lo que ocupa.
 
-La diferencia con un disco está en cómo se accede a los datos. A S3 no le pides «abre el fichero y escribe en la línea 20», sino que guardas o descargas el objeto completo mediante peticiones HTTP (`PUT`, `GET` o `DELETE`), normalmente a través del SDK de tu lenguaje o de una URL. Por eso S3 no se monta como la unidad `C:` ni como un `/mnt` de Linux, ni ofrece los permisos y bloqueos de fichero que espera un programa de tipo Unix (POSIX, *Portable Operating System Interface*). Para Foundations la idea es clara: S3 es un servicio regional al que se habla por API, no el disco del SO.
+La diferencia con un disco está en cómo se accede a los datos. A S3 no le pides «abre el fichero y escribe en la línea 20», sino que guardas o descargas el objeto completo mediante peticiones HTTP (`PUT`, `GET` o `DELETE`), a través del SDK de tu lenguaje de programación o de una URL. Por eso S3 no se monta como la unidad `C:` ni como un `/mnt` de Linux, ni ofrece los permisos y bloqueos de fichero que espera un programa de tipo Unix (POSIX, *Portable Operating System Interface*). Para Foundations la idea es clara: S3 es un servicio regional al que se habla por API, no el disco del SO.
 
 <figure markdown="span">
 ![Cada objeto de un bucket tiene una URL; CloudFront lo sirve desde una ubicación perimetral a los usuarios](img/salvador/s3_18.png){ width="640" }
 <figcaption>Cada objeto tiene su URL dentro del <em>bucket</em>; CloudFront puede servirlo desde una ubicación perimetral cercana al usuario.</figcaption>
 </figure>
 
-**En la práctica.** En un proyecto de DAW el flujo habitual es el siguiente: el formulario envía la foto en una petición *multipart/form-data*, el controlador la recibe y la sube con `PutObject`, y en la base de datos se guarda solo la clave o la URL. Si mañana hay dos instancias detrás del ALB, ambas hablan con el mismo *bucket* y no existen dos carpetas `uploads/` distintas. Del mismo modo, en S3 encajan el front estático (HTML, CSS y JavaScript), que puedes servir con [CloudFront](../03-redes-entrega-contenido/tema3.md#cloudfront) como viste en el Tema 3, y los volcados (*dumps*) de la base de datos o los registros antiguos que ya no caben en el disco de la instancia.
+**En la práctica.** En un proyecto de DAW el flujo de subida es el siguiente: el formulario envía la foto en una petición *multipart/form-data*, el controlador la recibe y la sube con `PutObject`, y en la base de datos se guarda solo la clave o la URL. Si mañana hay dos instancias detrás del ALB, ambas hablan con el mismo *bucket* y no existen dos carpetas `uploads/` distintas. Del mismo modo, en S3 encajan el front estático (HTML, CSS y JavaScript), que puedes servir con [CloudFront](../03-redes-entrega-contenido/tema3.md#cloudfront) como viste en el Tema 3, y los volcados (*dumps*) de la base de datos o los registros antiguos que ya no caben en el disco de la instancia.
 
-Según la documentación de AWS, S3 está diseñado para una **[durabilidad](#durabilidad)** del 99,999999999 % (once nueves): los objetos se guardan de forma redundante en varios dispositivos y, en la mayoría de clases, en varias AZ de la región, de modo que perder uno es extremadamente improbable. Ahora bien, la durabilidad no debe confundirse con la **disponibilidad**, que es la posibilidad de leer el objeto en el momento en que lo pides. Como verás a continuación, las clases de archivo como Glacier mantienen la promesa de no perder el objeto, pero cambian cuánto cuesta y cuánto tarda recuperarlo.
+Según la documentación de AWS, S3 está diseñado para una **[durabilidad](#durabilidad)** del 99,999999999 % (once nueves): los objetos se guardan de forma redundante en varios dispositivos y, salvo en las clases One Zone, en un mínimo de tres AZ de la región, de modo que perder uno es extremadamente improbable. Ahora bien, la durabilidad no debe confundirse con la **disponibilidad**, que es la posibilidad de leer el objeto en el momento en que lo pides. Como verás a continuación, las clases de archivo como Glacier mantienen la promesa de no perder el objeto, pero cambian cuánto cuesta y cuánto tarda recuperarlo.
 
 Además, S3 ofrece **consistencia fuerte de lectura tras escritura**: en cuanto un `PutObject` responde que ha ido bien, cualquier lectura posterior de ese objeto devuelve ya la versión nueva, y lo mismo ocurre al sobrescribirlo o al borrarlo. En clase no hace falta, por tanto, «esperar unos segundos» a que el objeto se propague antes de comprobar que la subida ha funcionado.
 
@@ -123,12 +123,12 @@ Además, S3 ofrece **consistencia fuerte de lectura tras escritura**: en cuanto 
 
 #### Clases de almacenamiento y ciclo de vida
 
-No todos los objetos se leen igual: la foto de perfil se abre cada vez que alguien entra en la aplicación, mientras que la copia de seguridad del curso pasado quizá no se abra nunca. Por eso S3 ofrece varias **[clases de almacenamiento](#clase-de-almacenamiento)**, que equilibran lo que cuesta guardar cada gigabyte al mes con lo que cuesta, y lo que tarda, recuperarlo. Cuanto más «fría» es la clase, más barato es guardar y más caro o lento es leer. No hace falta memorizar los céntimos; lo importante es entender ese equilibrio y elegir según la frecuencia de acceso. A continuación se describen las clases que aparecen en Foundations y en el CLF-C02.
+No todos los objetos se leen igual: la foto de perfil se abre cada vez que alguien entra en la aplicación, mientras que la copia de seguridad del curso pasado solo se abre si hay que restaurar la base de datos. Por eso S3 ofrece varias **[clases de almacenamiento](#clase-de-almacenamiento)**, que equilibran lo que cuesta guardar cada gigabyte al mes con lo que cuesta, y lo que tarda, recuperarlo. Cuanto más «fría» es la clase, más barato es guardar y más caro o lento es leer. No hace falta memorizar los céntimos; lo importante es entender ese equilibrio y elegir según la frecuencia de acceso. A continuación se describen las clases que aparecen en Foundations y en el CLF-C02.
 
 - **[S3 Standard](#s3-standard)** es la clase por defecto, pensada para datos de acceso frecuente, como las fotos que muestra la aplicación o el front que se abre cada día. No cobra por recuperar los datos.
-- **[S3 Standard-IA](#s3-standard-ia)** (*Infrequent Access*, acceso poco frecuente) guarda más barato los objetos que se conservan mucho tiempo y se leen de vez en cuando, pero cobra cada recuperación; por eso no conviene para un objeto que se lee a cada rato.
+- **[S3 Standard-IA](#s3-standard-ia)** (*Infrequent Access*, acceso poco frecuente) guarda más barato los objetos que se conservan durante meses y se leen menos de una vez al mes, pero cobra cada recuperación; por eso no conviene para un objeto que se lee a diario.
 - **[S3 One Zone-IA](#s3-one-zone-ia)** es parecida, pero guarda los datos en una sola AZ. Es más barata y, a cambio, si esa zona falla los datos pueden perderse, así que solo encaja con datos que puedes volver a generar.
-- **[S3 Intelligent-Tiering](#s3-intelligent-tiering)** mueve automáticamente cada objeto entre capas según cómo se use, y encaja cuando no sabes, o no quieres decidir a mano, qué datos se quedarán fríos.
+- **[S3 Intelligent-Tiering](#s3-intelligent-tiering)** mueve automáticamente cada objeto entre capas según cómo se use, y encaja cuando no sabes, o no quieres decidir manualmente, qué datos se quedarán fríos.
 - **[S3 Glacier](#glacier)** agrupa las clases de archivo, pensadas para conservar datos durante años con el menor coste. Glacier Instant Retrieval permite leer en milisegundos, aunque cada lectura es cara; Glacier Flexible Retrieval tarda de minutos a horas, y Glacier Deep Archive, la más barata, puede tardar hasta 48 horas. Ninguna sirve para la foto que aparece en la página de inicio de sesión.
 
 <figure markdown="span">
@@ -136,14 +136,14 @@ No todos los objetos se leen igual: la foto de perfil se abre cada vez que algui
 <figcaption>Clases de S3, de la más caliente (Standard) a las de archivo (Glacier y Deep Archive).</figcaption>
 </figure>
 
-Elegir la clase a mano, objeto por objeto, no es práctico, y para eso existe el **[ciclo de vida](#ciclo-de-vida)** (*lifecycle*): un conjunto de reglas que, pasado un tiempo, cambian los objetos de clase o los eliminan. Por ejemplo, una regla puede pasar los vídeos de un curso a Standard-IA a los 30 días, a Glacier a los 60 y borrarlos al cabo de un año, de modo que el *bucket* se va «enfriando» solo. Sin reglas, en cambio, la costumbre de dejarlo todo en Standard «por si acaso» hace que el *bucket* de prácticas acumule coste mes tras mes.
+Elegir la clase manualmente, objeto por objeto, no es práctico, y para eso existe el **[ciclo de vida](#ciclo-de-vida)** (*lifecycle*): un conjunto de reglas que, pasado un tiempo, cambian los objetos de clase o los eliminan. Por ejemplo, una regla puede pasar los vídeos de un curso a Standard-IA a los 30 días, a Glacier a los 60 y borrarlos al cabo de un año, de modo que el *bucket* se va «enfriando» solo. Sin reglas, en cambio, la costumbre de dejarlo todo en Standard «por si acaso» hace que el *bucket* de prácticas acumule coste mes tras mes.
 
 <figure markdown="span">
 ![Regla de ciclo de vida: un vídeo pasa de S3 Estándar a Estándar-Acceso poco frecuente a los 30 días, a Glacier a los 60 y se elimina a los 365](img/salvador/s3_20.png){ width="720" }
 <figcaption>Regla de ciclo de vida: el objeto se enfría por etapas y, al final, se elimina.</figcaption>
 </figure>
 
-Por último, un *bucket* puede servir directamente una **web estática** (HTML, CSS y JavaScript), un patrón muy útil para el front de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En ese caso S3 entrega los ficheros, pero no ejecuta código del servidor: la API sigue en otro sitio, ya sea EC2, un contenedor o API Gateway con Lambda. Tampoco sustituye a un gestor de contenidos (CMS, *Content Management System*) como WordPress, que necesita PHP y una base de datos. Además, para que el punto de enlace web funcione el *bucket* tiene que permitir la lectura pública, por lo que en un proyecto real es preferible servir el front con CloudFront y mantener el *bucket* privado.
+Por último, un *bucket* puede servir directamente una **web estática** (HTML, CSS y JavaScript), el patrón adecuado para el front de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En ese caso S3 entrega los ficheros, pero no ejecuta código del servidor: la API sigue en otro sitio, ya sea EC2, un contenedor o API Gateway con Lambda. Tampoco sustituye a un gestor de contenidos (CMS, *Content Management System*) como WordPress, que necesita PHP y una base de datos. Además, para que el punto de enlace web funcione el *bucket* tiene que permitir la lectura pública, por lo que en un proyecto real es preferible servir el front con CloudFront y mantener el *bucket* privado.
 
 <figure markdown="span">
 ![Consola de S3: Static website hosting activado y punto de enlace web del bucket](img/salvador/s3_21.png){ width="800" }
@@ -152,7 +152,7 @@ Por último, un *bucket* puede servir directamente una **web estática** (HTML, 
 
 #### Versionado y borrados
 
-El **[versionado](#versionado)** es una opción del *bucket* que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Imagina que un script de despliegue pisa `avatar/user-42.jpg` con un fichero vacío, o que alguien borra la clave «para limpiar». Sin versionado, la versión buena se ha perdido; con versionado, S3 guarda la anterior y, al borrar, no destruye el historial, sino que añade un **marcador de borrado** (*delete marker*) que oculta el objeto y que puedes quitar para recuperarlo. Por eso el versionado salva tanto un error en las prácticas como un despliegue fallido del proyecto intermodular.
+El **[versionado](#versionado)** es una opción del *bucket* que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Imagina que un script de despliegue sobrescribe `avatar/user-42.jpg` con un fichero vacío, o que alguien borra la clave «para limpiar». Sin versionado, la versión buena se ha perdido; con versionado, S3 guarda la anterior y, al borrar, no destruye el historial, sino que añade un **marcador de borrado** (*delete marker*) que oculta el objeto y que puedes quitar para recuperarlo. Por eso el versionado salva tanto un error en las prácticas como un despliegue fallido del proyecto intermodular.
 
 A cambio, el versionado **cuesta** almacenamiento, porque cada versión ocupa espacio y se factura hasta que se elimina. Por eso conviene combinarlo con una regla de ciclo de vida que expire las versiones antiguas pasado un tiempo; de lo contrario, un *bucket* de pruebas crece sin control aunque apenas subas nada nuevo. En Foundations basta con que reconozcas el mecanismo y el equilibrio entre lo que ganas, la posibilidad de recuperar, y lo que pagas, el espacio de las versiones que se acumulan.
 
@@ -162,9 +162,9 @@ Un *bucket* mal configurado es una de las causas más habituales de fugas de dat
 
 El segundo control es la **[política de bucket](#politica-de-bucket)**, un documento JSON (*JavaScript Object Notation*) asociado al *bucket* que permite o deniega acciones sobre él, con la misma sintaxis que las [políticas de IAM](../02-seguridad-iam/tema2.md#politica) del Tema 2. La diferencia está en dónde se ancla: una política de IAM se asigna a un usuario o a un rol y dice qué puede hacer esa identidad, mientras que la política de *bucket* se asigna al recurso y dice quién puede hacer qué sobre él. AWS evalúa ambas a la vez y, como viste en el Tema 2, una denegación explícita siempre gana.
 
-Entonces, ¿cómo enseñas una foto privada sin abrir el *bucket* al mundo? La forma correcta es una **[URL prefirmada](#url-prefirmada)** (*presigned URL*): la API, que tiene permisos mediante su rol de IAM, genera un enlace firmado que caduca al cabo de unos minutos, y el navegador descarga la foto con él. A mayor escala se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el *bucket*. Abrir el *bucket* «para que se vea en la demo» es la misma mala práctica que viste en el Tema 2.
+Entonces, ¿cómo muestras una foto privada sin abrir el *bucket* al mundo? La forma correcta es una **[URL prefirmada](#url-prefirmada)** (*presigned URL*): la API, que tiene permisos mediante su rol de IAM, genera un enlace firmado que caduca en el tiempo que fije la API, por ejemplo 15 minutos, y el navegador descarga la foto con él. A mayor escala se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el *bucket*. Abrir el *bucket* «para que se vea en la demo» es la misma mala práctica que viste en el Tema 2.
 
-Por otra parte, una EC2 de una subred privada que quiere hablar con S3 tiene que salir, en principio, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Para evitarlo existe el [punto de enlace de VPC](../03-redes-entrega-contenido/tema3.md#vpc-endpoint) (*VPC endpoint*) de tipo *gateway* para S3: se añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS sin pasar por internet ni por el NAT, que además cobra por cada gigabyte que procesa. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.
+Por otra parte, una EC2 de una subred privada que quiere hablar con S3 sale, si no configuras nada más, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Para evitarlo existe el [punto de enlace de VPC](../03-redes-entrega-contenido/tema3.md#vpc-endpoint) (*VPC endpoint*) de tipo *gateway* para S3: se añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS sin pasar por internet ni por el NAT, que además cobra por cada gigabyte que procesa. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.
 
 <figure markdown="span">
 ![EC2 en una subred privada que llega a S3 por un punto de enlace de VPC de tipo gateway, frente al camino por el NAT Gateway e internet](img/diagramas/s3-endpoint-vpc.svg){ width="800" }
@@ -183,9 +183,9 @@ Por otra parte, una EC2 de una subred privada que quiere hablar con S3 tiene que
 
 **[Amazon EBS](#ebs)** es el almacenamiento de bloques de EC2. Un **[volumen EBS](#volumen-ebs)** es un disco virtual que se adjunta a una instancia y que el SO ve como un dispositivo más, igual que un disco SATA o NVMe en un servidor físico: puedes darle formato, montarlo y crear en él carpetas y ficheros. Como viste en el [Tema 4](../04-computo-serverless/tema4.md#disco-ebs-frente-a-instance-store), el disco raíz de cada EC2 es un volumen EBS, y ahí viven el SO, que tú parcheas, el entorno de ejecución (Node, PHP…) y el código de la aplicación.
 
-Aunque es un disco en red, el volumen no está repartido por toda la región, sino que vive en **una sola AZ**, donde AWS lo replica automáticamente para protegerlo frente al fallo de un componente. Por eso el volumen y la instancia tienen que estar en la **misma AZ**: si creas el volumen en `us-east-1b` y la instancia está en `us-east-1a`, no podrás adjuntarlo. Además, un volumen se adjunta normalmente a una sola instancia a la vez; la opción *Multi-Attach* de algunos tipos queda fuera de este módulo.
+Aunque es un disco en red, el volumen no está repartido por toda la región, sino que vive en **una sola AZ**, donde AWS lo replica automáticamente para protegerlo frente al fallo de un componente. Por eso el volumen y la instancia tienen que estar en la **misma AZ**: si creas el volumen en `us-east-1b` y la instancia está en `us-east-1a`, no podrás adjuntarlo. Además, un volumen se adjunta a una sola instancia a la vez; la opción *Multi-Attach* de algunos tipos queda fuera de este módulo.
 
-Los volúmenes se dividen en dos grandes grupos. Por un lado, los respaldados por SSD (*Solid State Drive*, unidad de estado sólido) están pensados para muchas operaciones pequeñas, que se miden en [IOPS](#iops) (*Input/Output Operations Per Second*, operaciones de entrada/salida por segundo): **[gp3](#gp3)**, de propósito general, es el habitual en los labs y en la mayoría de cargas, mientras que **[io2](#io2)** ofrece IOPS aprovisionadas para bases de datos exigentes. Por otro lado, los respaldados por HDD (*Hard Disk Drive*, disco duro), **st1** y **sc1**, dan mucho rendimiento secuencial a menor precio para grandes volúmenes de registros o datos fríos, pero no sirven como disco de arranque.
+Los volúmenes se dividen en dos grandes grupos. Por un lado, los respaldados por SSD (*Solid State Drive*, unidad de estado sólido) están pensados para cargas con un gran número de lecturas y escrituras aleatorias, que se miden en [IOPS](#iops) (*Input/Output Operations Per Second*, operaciones de entrada/salida por segundo): **[gp3](#gp3)**, de propósito general, es el tipo por defecto en los labs y el adecuado para la mayoría de cargas, mientras que **[io2](#io2)** ofrece IOPS aprovisionadas para bases de datos exigentes. Por otro lado, los respaldados por HDD (*Hard Disk Drive*, disco duro), **st1** y **sc1**, ofrecen un alto rendimiento en lecturas y escrituras secuenciales a menor precio, adecuado para registros de gran tamaño o datos fríos, pero no sirven como disco de arranque.
 
 <figure markdown="span">
 ![Tipos de volumen EBS: SSD de propósito general y con IOPS aprovisionadas; HDD optimizado para rendimiento y HDD para datos fríos](img/salvador/s3_2.jpg){ width="720" }
@@ -199,13 +199,13 @@ Un volumen EBS se puede cifrar con facilidad al crearlo y se puede **ampliar** s
 <figcaption>Crear un volumen gp3: tipo, tamaño en GiB, IOPS, rendimiento y AZ, que debe coincidir con la de la instancia.</figcaption>
 </figure>
 
-La **[instantánea](#instantanea)** (*snapshot*) es una copia del volumen en un momento concreto. AWS la guarda en S3 de forma gestionada, aunque no la veas en tus *buckets*, y por eso no depende de la AZ del volumen: a partir de una instantánea puedes crear un volumen nuevo en cualquier AZ de la región, o incluso copiarla a otra región. Además, las instantáneas son **incrementales**: la primera copia todo el volumen y las siguientes, solo los bloques que han cambiado, lo que abarata guardar varias.
+La **[instantánea](#instantanea)** (*snapshot*) es una copia del volumen en un momento concreto. AWS la guarda en S3 de forma gestionada, aunque no la veas en tus *buckets*, y por eso no depende de la AZ del volumen: a partir de una instantánea puedes crear un volumen nuevo en cualquier AZ de la región, o incluso copiarla a otra región. Además, las instantáneas son **incrementales**: la primera copia todo el volumen y las siguientes, solo los bloques que han cambiado, lo que reduce el coste de guardar varias.
 
 Sin embargo, una instantánea no es por sí sola un plan de copias de seguridad de la aplicación. Si MySQL estaba a mitad de una escritura cuando la hiciste, la copia refleja ese estado a medias; por eso, antes de una instantánea importante, conviene detener la escritura o la instancia, o asumir ese riesgo. Para programar y centralizar las copias de varios servicios existe **[AWS Backup](#aws-backup)**, que verás junto con el movimiento de datos.
 
-Frente a EBS, el **[instance store](#instance-store)** es un disco local del servidor físico donde corre la instancia, y solo lo ofrecen algunos tipos. Es muy rápido porque no viaja por la red, pero es **efímero**: sus datos se pierden cuando la instancia se detiene, hiberna o termina, y también si falla ese hardware. Por eso sirve para cachés o datos temporales que puedes regenerar, y nunca para la única copia de un entregable o de un volcado de la base de datos.
+Frente a EBS, el **[instance store](#instance-store)** es un disco local del servidor físico donde corre la instancia, y solo lo ofrecen algunos tipos. Ofrece la latencia más baja porque no viaja por la red, pero es **efímero**: sus datos se pierden cuando la instancia se detiene, hiberna o termina, y también si falla ese hardware. Por eso sirve para cachés o datos temporales que puedes regenerar, y nunca para la única copia de un entregable o de un volcado de la base de datos.
 
-**Ejemplo del proyecto DAW.** En el proyecto, el disco raíz EBS de la EC2 guarda el SO, Node y el código, que puedes volver a desplegar en cualquier momento; las fotos de los usuarios van a S3 y los datos, a la base de datos del Tema 6. Así, si la instancia se estropea o la terminas, no pierdes nada que no puedas reconstruir. Si aun así necesitas un disco extra para algo propio de esa máquina, como unos registros pesados, creas un volumen gp3 en su misma AZ y programas instantáneas periódicas.
+**Ejemplo del proyecto DAW.** En el proyecto, el disco raíz EBS de la EC2 guarda el SO, Node y el código, que puedes volver a desplegar en cualquier momento; las fotos de los usuarios van a S3 y los datos, a la base de datos del Tema 6. Así, si la instancia falla o la terminas, no pierdes nada que no puedas reconstruir. Si aun así necesitas un disco extra para datos propios de esa máquina, como registros de gran tamaño, creas un volumen gp3 en su misma AZ y programas instantáneas periódicas.
 
 | Examen CLF | Clase DAW / empresa |
 | --- | --- |
@@ -222,7 +222,7 @@ Frente a EBS, el **[instance store](#instance-store)** es un disco local del ser
 
 **[Amazon EFS](#efs)** es el almacenamiento de archivos gestionado de AWS: un sistema de ficheros en red que las instancias Linux montan con el protocolo **[NFS](#nfs)** (*Network File System*, sistema de ficheros en red), igual que montarías una carpeta compartida de un servidor de la red local. Su gran ventaja es que **varias** instancias pueden montar el mismo sistema de ficheros a la vez, incluso desde AZ distintas de la región, y todas ven los mismos ficheros. Además, es elástico: crece y decrece según lo que guardas, sin reservar un tamaño fijo, y pagas por los gigabytes que usas.
 
-EFS encaja cuando la aplicación necesita, sí o sí, una carpeta compartida con rutas y permisos de tipo Unix (POSIX), por ejemplo un CMS que escribe en su carpeta de `uploads/` y que no puedes adaptar a S3, o varios procesos que trabajan sobre la misma jerarquía de ficheros. En cambio, no sustituye a S3 para servir objetos por HTTP a escala web, con CDN, URL y políticas de *bucket*. Como cualquier otro recurso de la VPC, el sistema de ficheros tiene su *security group*, que debe permitir el puerto de NFS (2049) desde el de las instancias.
+EFS encaja cuando la aplicación requiere una carpeta compartida con rutas y permisos de tipo Unix (POSIX), por ejemplo un CMS que escribe en su carpeta de `uploads/` y que no puedes adaptar a S3, o varios procesos que trabajan sobre la misma jerarquía de ficheros. En cambio, no sustituye a S3 para servir objetos por HTTP a escala web, con CDN, URL y políticas de *bucket*. Como cualquier otro recurso de la VPC, el sistema de ficheros tiene su *security group*, que debe permitir el puerto de NFS (2049) desde el de las instancias.
 
 Al igual que S3, EFS también tiene clases de almacenamiento, de modo que los ficheros que nadie abre pueden pasar a una clase de acceso poco frecuente o de archivo, más barata de guardar y más cara de leer. Fíjate en que la idea es la misma que viste con S3: cuanto menos se lee un dato, más barato conviene guardarlo.
 
@@ -231,21 +231,21 @@ Al igual que S3, EFS también tiene clases de almacenamiento, de modo que los fi
 <figcaption>Clases de EFS con precios orientativos por GB al mes; consulta los actuales en la página de precios de AWS.</figcaption>
 </figure>
 
-**[Amazon FSx](#fsx)**, por su parte, agrupa sistemas de ficheros gestionados para cuando EFS no encaja, porque la carga necesita otro protocolo o un software concreto. FSx for Windows File Server ofrece carpetas compartidas de Windows con el protocolo **[SMB](#smb)** (*Server Message Block*) e integración con Active Directory; FSx for Lustre da alto rendimiento para cálculo intensivo; y FSx for NetApp ONTAP u OpenZFS ofrece los sistemas de ficheros de esos fabricantes. En el CLF basta con reconocer el caso: «necesito un servidor de ficheros Windows en AWS» lleva a FSx, no a un EBS compartido montado a mano.
+**[Amazon FSx](#fsx)**, por su parte, agrupa sistemas de ficheros gestionados para cuando EFS no encaja, porque la carga necesita otro protocolo o un software concreto. FSx for Windows File Server ofrece carpetas compartidas de Windows con el protocolo **[SMB](#smb)** (*Server Message Block*) e integración con Active Directory; FSx for Lustre da alto rendimiento para cálculo intensivo; y FSx for NetApp ONTAP u OpenZFS ofrece los sistemas de ficheros de esos fabricantes. En el CLF basta con reconocer el caso: «necesito un servidor de ficheros Windows en AWS» lleva a FSx, no a un EBS compartido configurado manualmente.
 
-Hasta ahora has visto dónde guardar los datos de una aplicación nueva; sin embargo, muchas empresas llegan a AWS con terabytes en su propio centro de proceso de datos (CPD) y necesitan moverlos o mantenerlos conectados. Para esos escenarios, que el CLF-C02 pregunta a menudo, AWS ofrece los servicios que se describen a continuación.
+Hasta ahora has visto dónde guardar los datos de una aplicación nueva; sin embargo, una empresa que migra a AWS ya tiene sus datos, que pueden sumar decenas de terabytes, en su propio centro de proceso de datos (CPD), y necesita moverlos o mantenerlos conectados. Para esos escenarios, que forman parte del temario del CLF-C02, AWS ofrece los servicios que se describen a continuación.
 
 - **[Storage Gateway](#storage-gateway)** es un servicio híbrido: instalas en el CPD una máquina virtual que presenta a los servidores locales una carpeta, un disco o una cinta virtual, mientras guarda los datos en AWS por detrás. Encaja cuando la empresa sigue trabajando en sus instalaciones (*on-premises*), pero quiere llevar a la nube sus copias o sus ficheros.
 - **[DataSync](#datasync)** automatiza y acelera la copia de datos por la red entre los almacenes locales y AWS (S3, EFS o FSx), y encaja en migraciones o sincronizaciones periódicas.
 - La **[Snow Family](#snow-family)** son dispositivos físicos que AWS envía a la empresa, que esta llena en su CPD y devuelve por mensajería. Se usa cuando hay tantos datos que transferirlos por la red, incluso por una VPN (*Virtual Private Network*, red privada virtual), tardaría semanas. AWS ha ido limitando estos dispositivos en favor de la transferencia por red, pero el concepto sigue apareciendo en el examen.
-- **[AWS Backup](#aws-backup)** centraliza y programa las copias de seguridad de varios servicios (EBS, EFS, RDS…) con políticas de retención, en lugar de hacer instantáneas a mano.
+- **[AWS Backup](#aws-backup)** centraliza y programa las copias de seguridad de varios servicios (EBS, EFS, RDS…) con políticas de retención, en lugar de crear las instantáneas manualmente.
 
-**Ejemplo del proyecto DAW.** En un proyecto de DAW sobre Linux y Node, lo normal es que baste con S3 y EBS, y que EFS solo aparezca si una aplicación heredada exige una carpeta compartida. FSx, Storage Gateway o Snow Family aparecen cuando el cliente arrastra un entorno Windows o un CPD propio, como ocurre en muchas empresas en las que harás la formación en empresa.
+**Ejemplo del proyecto DAW.** En un proyecto de DAW sobre Linux y Node, S3 y EBS cubren las necesidades de almacenamiento, y EFS solo se añade si una aplicación heredada exige una carpeta compartida. FSx, Storage Gateway o Snow Family aparecen cuando el cliente mantiene un entorno Windows o un CPD propio, como ocurre en empresas en las que puedes hacer la formación en empresa.
 
 !!! warning "Errores frecuentes"
-    - Usar EFS para servir las fotos de una web a todo el mundo, cuando S3 con CloudFront lo hace mejor y más barato.
+    - Usar EFS para servir las fotos de una web a los usuarios de internet, cuando S3 con CloudFront ofrece caché en ubicaciones perimetrales y un coste menor.
     - Olvidar abrir el puerto de NFS en el *security group* del EFS y no poder montarlo desde las instancias.
-    - Elegir Snow Family para unos pocos gigabytes que se transfieren por la red en minutos.
+    - Elegir Snow Family para unas decenas de gigabytes que se transfieren por la red en minutos.
 
 ### Relación con otros temas
 
@@ -260,15 +260,15 @@ En tu clase de *Cloud Foundations*, el lab del **Módulo 7** se llama **Ejercici
 <figcaption>Los cuatro primeros pasos ocurren dentro de una AZ; la instantánea, en cambio, se puede restaurar en cualquier AZ de la región.</figcaption>
 </figure>
 
-En primer lugar, **creas el volumen** en la **misma AZ** que la instancia a la que lo vas a asociar; si eliges otra AZ, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna *Availability Zone* de la instancia en la consola de EC2. Después eliges el tipo, a menudo gp3, y el tamaño que indique el enunciado.
+En primer lugar, **creas el volumen** en la **misma AZ** que la instancia a la que lo vas a asociar; si eliges otra AZ, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna *Availability Zone* de la instancia en la consola de EC2. Después eliges el tipo (gp3, salvo que el enunciado indique otro) y el tamaño que fije el enunciado.
 
 A continuación **adjuntas** (*attach*) el volumen a la instancia. Hasta aquí AWS ha conectado el dispositivo, pero el sistema operativo aún no tiene en ese disco un sistema de ficheros que pueda usar.
 
-Luego **das formato** al volumen, es decir, creas en él el sistema de ficheros, y lo **montas** en una ruta del SO. Sin formato, el SO no puede guardar ficheros en el volumen; sin montaje, el dispositivo existe, pero no lo usas en ninguna ruta. Una vez montado, escribes unos datos de prueba para comprobar que el disco extra funciona aparte del disco raíz.
+Luego **das formato** al volumen, es decir, creas en él el sistema de ficheros, y lo **montas** en una ruta del SO. Sin formato, el SO no puede guardar ficheros en el volumen; sin montaje, el dispositivo existe, pero no lo usas en ninguna ruta. Una vez montado, creas un fichero de prueba para comprobar que el disco extra funciona aparte del disco raíz.
 
 Por último, **creas una instantánea** del volumen y **restauras** a partir de ella, creando un volumen nuevo desde la instantánea o siguiendo el flujo que marque el lab. La instantánea sirve para recuperar un punto en el tiempo si borras datos o para clonar el volumen; no sustituye un plan de copias de seguridad completo de la aplicación, pero en Foundations es la pieza que debes saber explicar.
 
-Respecto al diseño del proyecto de DAW (fotos en S3, disco de la máquina virtual en EBS y carpeta compartida en EFS), este lab practica de verdad EBS: AZ, formato, montaje e instantánea. Ahora bien, **no** sustituye el diseño de las subidas en S3, así que en el `.md` de **PR501** deja claro qué parte del mapa de almacenamiento has tocado y por qué el volumen no es el sitio donde guardar las fotos de los usuarios si mañana hay dos instancias.
+Respecto al diseño del proyecto de DAW (fotos en S3, disco de la máquina virtual en EBS y carpeta compartida en EFS), este lab practica de verdad EBS: AZ, formato, montaje e instantánea. Ahora bien, **no** sustituye el diseño de las subidas en S3, así que en el `.md` de **PR501** deja claro qué estilo de almacenamiento has practicado y por qué el volumen no es el sitio donde guardar las fotos de los usuarios si mañana hay dos instancias.
 
 ---
 
@@ -276,10 +276,10 @@ Respecto al diseño del proyecto de DAW (fotos en S3, disco de la máquina virtu
 
 El examen premia elegir el **estilo** de almacenamiento (objeto, bloque o archivo) según cómo accede la aplicación, y no olvidar la **salida de datos** al estimar la factura. Glacier es un conjunto de clases de archivo de S3, no un disco del sistema operativo, y su coste de recuperación es parte de la respuesta. Del mismo modo, Storage Gateway, DataSync y Snow Family aparecen como respuesta cuando el escenario describe una migración masiva o un entorno híbrido, no cuando solo hay que subir una foto desde la API.
 
-Si el enunciado habla de **compartir ficheros entre varias instancias Linux**, piensa en EFS; si habla de **carpetas compartidas de Windows**, en FSx; y si habla del **disco de una instancia** o de una base de datos instalada en ella, en EBS. Por último, cuando describe datos que se leen **una o dos veces al año** y deben guardarse durante mucho tiempo, la respuesta es una clase de Glacier, normalmente con una regla de ciclo de vida que los lleve allí.
+Si el enunciado habla de **compartir ficheros entre varias instancias Linux**, piensa en EFS; si habla de **carpetas compartidas de Windows**, en FSx; y si habla del **disco de una instancia** o de una base de datos instalada en ella, en EBS. Por último, cuando describe datos que se leen **una o dos veces al año** y deben guardarse durante años, la respuesta es una clase de Glacier, a la que se llega con una regla de ciclo de vida.
 
 !!! tip "Para el CLF"
-    S3 no sustituye al EBS del sistema operativo, y EFS no es lo mismo que el volumen de una sola máquina virtual. Si sirves mucho tráfico desde un *bucket* sin CDN, el coste que se dispara suele ser la salida de datos. Tienes ampliación y **autocheck de certificación** en [Certificación § Tema 5](../99-certificacion/certificacion.md#tema-5).
+    S3 no sustituye al EBS del sistema operativo, y EFS no es lo mismo que el volumen de una sola máquina virtual. Si sirves un volumen alto de tráfico desde un *bucket* sin CDN, el coste que más crece es la salida de datos. Tienes ampliación y **autocheck de certificación** en [Certificación § Tema 5](../99-certificacion/certificacion.md#tema-5).
 
 ---
 
@@ -325,7 +325,7 @@ Vídeo: Profe Santos Cloud (YouTube). Fíjate en cómo se sube un objeto y en el
 
 Comprueba lo que has aprendido sobre almacenamiento en este tema. Para el CLF-C02 tienes más preguntas en [Certificación § Tema 5](../99-certificacion/certificacion.md#tema-5).
 
-1. El disco del sistema operativo de una EC2 es normalmente…  
+1. El disco del sistema operativo de una EC2 es…  
    a) S3 Standard · b) **EBS** · c) Glacier Deep Archive
 2. **V/F.** EFS puede montarse a la vez en varias EC2 de la misma región.
 3. Una foto que casi nadie abre en un año, ¿va mejor en una clase **caliente** o en una clase **fría o de archivo**?
@@ -356,7 +356,7 @@ Comprueba lo que has aprendido sobre almacenamiento en este tema. Para el CLF-C0
 Modelo en el que los ficheros se guardan como objetos completos (datos y metadatos) a los que se accede por API o HTTP, no como bloques de un disco montado. En AWS, el servicio principal es S3.
 
 **almacenamiento de bloques**{: #almacenamiento-de-bloques}
-Modelo en el que el almacenamiento se presenta como un volumen que el sistema operativo monta como un disco. En EC2, el servicio habitual es EBS.
+Modelo en el que el almacenamiento se presenta como un volumen que el sistema operativo monta como un disco. En EC2, el servicio es EBS.
 
 **almacenamiento de archivos**{: #almacenamiento-de-archivos}
 Sistema de ficheros en red (NFS o SMB) que pueden montar una o varias instancias a la vez. En AWS se ofrece con EFS o con FSx, según el caso.
@@ -383,7 +383,7 @@ Nivel de S3 que equilibra la frecuencia de acceso, el coste de guardar y el cost
 Clase de acceso frecuente y la que se usa por defecto, adecuada para los objetos que la aplicación lee a diario.
 
 **S3 Standard-IA**{: #s3-standard-ia}
-*Infrequent Access* (acceso poco frecuente): clase más barata para datos que se leen de vez en cuando, que cobra cada recuperación.
+*Infrequent Access* (acceso poco frecuente): clase más barata para datos que se leen menos de una vez al mes, que cobra cada recuperación.
 
 **S3 One Zone-IA**{: #s3-one-zone-ia}
 Clase de acceso poco frecuente que guarda los datos en una sola AZ; es más barata, pero solo conviene para datos que se pueden regenerar.
@@ -392,7 +392,7 @@ Clase de acceso poco frecuente que guarda los datos en una sola AZ; es más bara
 Clase que mueve automáticamente los objetos entre capas según su patrón de acceso, sin que tengas que decidir cada cambio.
 
 **Glacier**{: #glacier}
-Conjunto de clases de archivo de S3 (Instant Retrieval, Flexible Retrieval y Deep Archive) para conservar datos durante mucho tiempo; cuanto más barata es la clase, más tarda o más cuesta recuperar.
+Conjunto de clases de archivo de S3 (Instant Retrieval, Flexible Retrieval y Deep Archive) para conservar datos durante años; cuanto más barata es la clase, más tarda o más cuesta recuperar.
 
 **ciclo de vida**{: #ciclo-de-vida}
 *Lifecycle*: reglas que, pasado un tiempo, cambian los objetos y sus versiones de clase o los eliminan.
@@ -416,7 +416,7 @@ Conjunto de controles que impiden el acceso público a un *bucket* o a toda la c
 Disco de bloque concreto, con su tamaño, su tipo y su AZ, que se adjunta a una instancia.
 
 **gp3**{: #gp3}
-Tipo de volumen EBS en SSD de propósito general, el habitual en los labs y en la mayoría de cargas.
+Tipo de volumen EBS en SSD de propósito general, el tipo por defecto en los labs y el adecuado para la mayoría de cargas.
 
 **io2**{: #io2}
 Tipo de volumen EBS en SSD con IOPS aprovisionadas, pensado para cargas de disco exigentes como las bases de datos.
