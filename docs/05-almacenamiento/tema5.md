@@ -147,45 +147,152 @@ Elegir la clase manualmente, objeto por objeto, no es práctico, y para eso exis
 
 #### Web estática en S3
 
-Una **web estática** es aquella cuyos ficheros (HTML, CSS, JavaScript e imágenes) llegan al navegador tal como están guardados, sin que el servidor genere nada en cada petición. Como S3 ya guarda y entrega ficheros, basta con activar en el *bucket* la opción de alojamiento de web estática para que lo sirva como un sitio web. Al activarla, S3 asigna al *bucket* un **punto de enlace web** (*website endpoint*), una dirección propia de la región que devuelve la página de inicio (`index.html`) y una página de error cuando el fichero pedido no existe.
+Una **web estática** es aquella cuyos ficheros (HTML, CSS, JavaScript e imágenes) llegan al navegador tal como están guardados, sin que el servidor genere nada en cada petición. Como S3 ya guarda y entrega ficheros, basta con activar en el *bucket* el alojamiento de sitios web estáticos para que lo sirva como un sitio web.
+
+##### Cómo se activa
+
+1. Abre el *bucket* y entra en la pestaña **Propiedades** (*Properties*).
+2. En el apartado **Alojamiento de sitios web estáticos** (*Static website hosting*), pulsa **Editar** y elige **Habilitar**.
+3. Indica el **documento de índice**, normalmente `index.html`, y, si quieres, un documento de error para cuando el fichero pedido no exista.
+4. Guarda los cambios. Al final de la pestaña **Propiedades** aparece el **[punto de enlace web](#punto-de-enlace-web)** (*website endpoint*) del *bucket*.
+
+El punto de enlace web es la **URL pública del sitio**: la dirección que escribes en el navegador para ver la web alojada en el *bucket*. AWS la forma con el nombre del *bucket* y la región, por ejemplo `http://fotos-daw.s3-website-us-east-1.amazonaws.com`. Al abrirla, S3 devuelve el documento de índice, y, si pides un fichero que no existe, el documento de error.
 
 <figure markdown="span">
 ![Consola de S3: Static website hosting activado y punto de enlace web del bucket](img/salvador/s3_21.png){ width="800" }
 <figcaption>Alojamiento de web estática activado: el <em>bucket</em> obtiene un punto de enlace web propio de la región.</figcaption>
 </figure>
 
-Este patrón encaja con el *front-end* de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En una SPA, el navegador descarga una única página HTML junto con el JavaScript de la aplicación, y ese JavaScript cambia el contenido de la pantalla sin recargarla, pidiendo los datos a una API. Todos los ficheros del *front-end* son estáticos, de modo que S3 puede servirlos sin necesidad de un servidor web en EC2.
+##### Qué puede servir y qué no
 
-Sin embargo, S3 solo entrega ficheros y no ejecuta código del servidor. Por eso la API de la SPA tiene que estar en otro servicio, ya sea EC2, un contenedor o API Gateway con Lambda, como se vio en el [Tema 4](../04-computo-serverless/tema4.md#ec2-lambda-y-contenedor-la-misma-api-tres-formas). Por la misma razón, S3 no puede alojar un gestor de contenidos (CMS, *Content Management System*) como WordPress, porque WordPress genera cada página con PHP a partir de los datos de una base de datos MySQL.
+Este patrón encaja con el *front-end* de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En una SPA, el navegador descarga una única página HTML junto con el JavaScript de la aplicación, y ese JavaScript cambia el contenido de la pantalla sin recargarla, pidiendo los datos a una API. Sin embargo, S3 solo entrega ficheros y no ejecuta código del servidor, lo que marca el límite de lo que puede alojar:
 
-Por último, el punto de enlace web tiene dos limitaciones que lo dejan para pruebas y prácticas. La primera es que exige que el *bucket* permita la lectura pública, lo que obliga a desactivar el bloqueo de acceso público que se explica más abajo, en la [seguridad de S3](#seguridad-en-s3-enlace-con-el-tema-2). La segunda es que solo sirve HTTP, sin HTTPS. En un proyecto real, el *front-end* se sirve con [CloudFront](../03-redes-entrega-contenido/tema3.md#cloudfront), que ofrece HTTPS y caché, y el *bucket* se mantiene privado, de modo que solo CloudFront puede leer sus objetos.
+| Parte de la aplicación | ¿Puede alojarse en S3? | Dónde se aloja |
+| --- | --- | --- |
+| *Front-end* de una SPA (HTML, CSS, JavaScript) | Sí, porque son ficheros estáticos. | En un *bucket* de S3 |
+| API de la aplicación | No, porque necesita ejecutar código en el servidor. | En EC2, un contenedor o API Gateway con Lambda, como en el [Tema 4](../04-computo-serverless/tema4.md#ec2-lambda-y-contenedor-la-misma-api-tres-formas) |
+| Gestor de contenidos (CMS, *Content Management System*) como WordPress | No, porque genera cada página con PHP a partir de una base de datos MySQL. | En una EC2, con la base de datos en la misma instancia o en RDS |
+
+##### Para pruebas, el punto de enlace; en un proyecto real, CloudFront
+
+El punto de enlace web tiene dos limitaciones: exige que el *bucket* permita la lectura pública, lo que obliga a desactivar el bloqueo de acceso público que se explica más abajo, en la [seguridad de S3](#seguridad-en-s3-enlace-con-el-tema-2), y solo sirve HTTP. Por eso se reserva para pruebas y prácticas, mientras que en un proyecto real el *front-end* se sirve con [CloudFront](../03-redes-entrega-contenido/tema3.md#cloudfront):
+
+| | Punto de enlace web de S3 | CloudFront delante del *bucket* |
+| --- | --- | --- |
+| Acceso al *bucket* | Público | Privado: solo CloudFront puede leerlo |
+| Protocolo | Solo HTTP | HTTPS |
+| Caché cerca del usuario | No | Sí, en las ubicaciones perimetrales |
+| Uso adecuado | Pruebas y prácticas | Proyecto real |
 
 #### Versionado y borrados
 
-El **[versionado](#versionado)** es una opción del *bucket* que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Imagina que un script de despliegue sobrescribe `avatar/user-42.jpg` con un fichero vacío, o que alguien borra la clave «para limpiar». Sin versionado, la versión buena se ha perdido; con versionado, S3 guarda la anterior y, al borrar, no destruye el historial, sino que añade un **marcador de borrado** (*delete marker*) que oculta el objeto y que puedes quitar para recuperarlo. Por eso el versionado salva tanto un error en las prácticas como un despliegue fallido del proyecto intermodular.
+El **[versionado](#versionado)** es una opción del *bucket* que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Sirve para deshacer errores: si un script de despliegue sobrescribe `avatar/user-42.jpg` con un fichero vacío, o alguien borra la clave «para limpiar», la versión buena sigue guardada. Al borrar un objeto versionado, S3 no destruye nada, sino que añade un **marcador de borrado** (*delete marker*) que oculta el objeto y que se puede quitar para recuperarlo.
 
-A cambio, el versionado **cuesta** almacenamiento, porque cada versión ocupa espacio y se factura hasta que se elimina. Por eso conviene combinarlo con una regla de ciclo de vida que expire las versiones antiguas pasado un tiempo; de lo contrario, un *bucket* de pruebas crece sin control aunque apenas subas nada nuevo. En Foundations basta con que reconozcas el mecanismo y el equilibrio entre lo que ganas, la posibilidad de recuperar, y lo que pagas, el espacio de las versiones que se acumulan.
+<figure markdown="span">
+![Cuatro estados de la clave avatar/user-42.jpg: subida de v1, sobrescritura con v2, borrado con un marcador que oculta el objeto y recuperación al eliminar el marcador](img/diagramas/s3-versionado.svg){ width="800" }
+<figcaption>Con el versionado, sobrescribir y borrar no destruyen la versión anterior.</figcaption>
+</figure>
+
+##### Cómo se activa
+
+El versionado viene desactivado y se activa en cada *bucket* por separado, desde la consola de S3:
+
+1. Abre el *bucket* y entra en la pestaña **Propiedades** (*Properties*).
+2. En el apartado **Control de versiones de buckets** (*Bucket Versioning*), pulsa **Editar**.
+3. Elige **Habilitar** y guarda los cambios.
+
+A partir de ese momento, cada objeto que subes o sobrescribes recibe un identificador de versión.
+
+!!! note "Activar es para siempre"
+    Una vez activado, el versionado no se puede desactivar, solo **suspender**. Al suspenderlo, S3 deja de crear versiones nuevas, pero conserva las que ya existen.
+
+##### Cómo se recupera un objeto
+
+1. En la pestaña **Objetos** (*Objects*), activa el interruptor **Mostrar versiones** (*Show versions*). Verás todas las versiones de cada clave y los marcadores de borrado.
+2. Si el objeto **se borró**, elimina su marcador de borrado y el objeto vuelve a aparecer con su última versión.
+3. Si el objeto **se sobrescribió**, elimina la versión nueva y la anterior pasa a ser la versión actual.
+
+Ten en cuenta que eliminar una versión concreta, a diferencia de borrar el objeto, sí es definitivo.
+
+##### Cuánto cuesta y cómo se limita
+
+Cada versión ocupa espacio y se factura hasta que se elimina. Si un script sobrescribe la misma foto cada día, el *bucket* acumula una versión nueva diaria aunque el número de objetos no cambie. Por eso el versionado se combina con una regla de ciclo de vida:
+
+1. En la pestaña **Administración** (*Management*), crea una regla de ciclo de vida.
+2. Elige la acción de eliminar permanentemente las versiones no actuales de los objetos.
+3. Indica los días que se conservan, por ejemplo 30, como en el ejemplo del proyecto DAW del apartado siguiente.
+
+En Foundations basta con que reconozcas el mecanismo y el equilibrio entre lo que ganas, la posibilidad de recuperar, y lo que pagas, el espacio de las versiones que se acumulan.
 
 #### Seguridad en S3 (enlace con el Tema 2)
 
-Un *bucket* mal configurado es una de las causas más habituales de fugas de datos en la nube, y por eso AWS lo crea privado por defecto. El primer control es **[Block Public Access](#block-public-access)** (bloqueo de acceso público), un conjunto de opciones que impiden que el *bucket* o sus objetos se hagan públicos aunque alguien lo intente con una política. Si abres la URL de un objeto y recibes un error 403 con el bloqueo activado, no es un fallo del lab, sino la prueba de que la protección funciona.
+Un *bucket* mal configurado es una de las causas más habituales de fugas de datos en la nube, y por eso AWS lo crea privado por defecto. Para mantenerlo protegido y, a la vez, poder mostrar sus objetos a quien corresponde, S3 ofrece cuatro mecanismos:
 
-El segundo control es la **[política de bucket](#politica-de-bucket)**, un documento JSON (*JavaScript Object Notation*) asociado al *bucket* que permite o deniega acciones sobre él, con la misma sintaxis que las [políticas de IAM](../02-seguridad-iam/tema2.md#politica) del Tema 2. La diferencia está en dónde se ancla: una política de IAM se asigna a un usuario o a un rol y dice qué puede hacer esa identidad, mientras que la política de *bucket* se asigna al recurso y dice quién puede hacer qué sobre él. AWS evalúa ambas a la vez y, como viste en el Tema 2, una denegación explícita siempre gana.
+| Mecanismo | Qué resuelve | Dónde se configura |
+| --- | --- | --- |
+| Block Public Access | Impide que el *bucket* o sus objetos se hagan públicos. | Pestaña **Permisos** del *bucket* |
+| Política de *bucket* | Define quién puede hacer qué sobre el *bucket*. | Pestaña **Permisos** del *bucket* |
+| URL prefirmada | Da acceso temporal a un objeto privado concreto. | La genera la API con su rol de IAM |
+| Punto de enlace de VPC | Lleva el tráfico de la VPC a S3 sin pasar por internet. | En la VPC, sobre la tabla de rutas |
 
-Entonces, ¿cómo muestras una foto privada sin abrir el *bucket* al mundo? La forma correcta es una **[URL prefirmada](#url-prefirmada)** (*presigned URL*): la API, que tiene permisos mediante su rol de IAM, genera un enlace firmado que caduca en el tiempo que fije la API, por ejemplo 15 minutos, y el navegador descarga la foto con él. A mayor escala se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el *bucket*.
+##### Block Public Access
 
-Por el contrario, hacer público el *bucket* para que la foto se vea durante una prueba o una presentación es un error, aunque sea de forma temporal. Cualquier persona que conozca la dirección puede descargar todos sus objetos, y los programas que rastrean internet en busca de *buckets* abiertos pueden copiarlos o indexarlos en buscadores. Además, este fallo es responsabilidad tuya y no de AWS, como se explica en el Tema 2, en el apartado [Cuándo NO echar la culpa a AWS](../02-seguridad-iam/tema2.md#cuando-no-echar-la-culpa-a-aws).
+**[Block Public Access](#block-public-access)** (bloqueo de acceso público) es un conjunto de opciones que impiden que el *bucket* o sus objetos se hagan públicos, aunque alguien lo intente con una política. Viene activado al crear el *bucket* y se consulta en la pestaña **Permisos** (*Permissions*), en el apartado **Bloquear acceso público (configuración del bucket)**.
 
-Por otra parte, una EC2 de una subred privada que quiere hablar con S3 sale, si no configuras nada más, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Para evitarlo existe el [punto de enlace de VPC](../03-redes-entrega-contenido/tema3.md#vpc-endpoint) (*VPC endpoint*) de tipo *gateway* para S3: se añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS sin pasar por internet ni por el NAT, que además cobra por cada gigabyte que procesa. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.
+Si abres la URL de un objeto y recibes un error 403 con el bloqueo activado, no es un fallo del lab, sino la prueba de que la protección funciona.
+
+##### Política de bucket
+
+La **[política de bucket](#politica-de-bucket)** es un documento JSON (*JavaScript Object Notation*) asociado al *bucket* que permite o deniega acciones sobre él. Usa la misma sintaxis que las [políticas de IAM](../02-seguridad-iam/tema2.md#politica) del Tema 2; la diferencia está en dónde se asigna:
+
+| | Política de IAM | Política de *bucket* |
+| --- | --- | --- |
+| Se asigna a | Una identidad: usuario o rol | Un recurso: el *bucket* |
+| Responde a | ¿Qué puede hacer esta identidad? | ¿Quién puede hacer qué sobre este *bucket*? |
+
+AWS evalúa ambas a la vez y, como viste en el Tema 2, una denegación explícita siempre gana.
+
+##### URL prefirmada
+
+¿Cómo muestras entonces una foto privada sin abrir el *bucket* al mundo? Con una **[URL prefirmada](#url-prefirmada)** (*presigned URL*), un enlace firmado que da acceso a un único objeto durante un tiempo limitado:
+
+1. El navegador pide la foto a la API.
+2. La API, que tiene permisos sobre el *bucket* mediante su rol de IAM, genera un enlace firmado que caduca en el tiempo que ella fije, por ejemplo 15 minutos.
+3. El navegador descarga la foto directamente de S3 con ese enlace. Cuando caduca, S3 responde con un error 403.
+
+<figure markdown="span">
+![El navegador pide la foto a la API, la API devuelve una URL firmada con su rol de IAM y el navegador descarga la foto del bucket privado](img/diagramas/s3-url-prefirmada.svg){ width="800" }
+<figcaption>La API firma el enlace; el <em>bucket</em> sigue siendo privado.</figcaption>
+</figure>
+
+Cuando hay muchos usuarios, en lugar de URL prefirmadas se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el *bucket*.
+
+!!! warning "No abras el *bucket* «para la demo»"
+    Hacer público el *bucket* para que una foto se vea durante una prueba o una presentación es un error, aunque sea de forma temporal. Cualquier persona que conozca la dirección puede descargar todos sus objetos, y los programas que rastrean internet en busca de *buckets* abiertos pueden copiarlos o indexarlos en buscadores. Este fallo es responsabilidad tuya y no de AWS, como se explica en el apartado [Cuándo NO echar la culpa a AWS](../02-seguridad-iam/tema2.md#cuando-no-echar-la-culpa-a-aws) del Tema 2.
+
+##### Punto de enlace de VPC
+
+Una EC2 de una subred privada que quiere hablar con S3 sale, si no configuras nada más, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Esto tiene un coste, porque el NAT Gateway cobra por cada gigabyte que procesa. El **[punto de enlace de VPC](../03-redes-entrega-contenido/tema3.md#vpc-endpoint)** (*VPC endpoint*) de tipo *gateway* para S3 lo evita: añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS, sin pasar por internet ni por el NAT. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.
 
 <figure markdown="span">
 ![EC2 en una subred privada que llega a S3 por un punto de enlace de VPC de tipo gateway, frente al camino por el NAT Gateway e internet](img/diagramas/s3-endpoint-vpc.svg){ width="800" }
 <figcaption>Con un punto de enlace de tipo <em>gateway</em>, el tráfico hacia S3 no sale de la red de AWS.</figcaption>
 </figure>
 
-**Ejemplo del proyecto DAW.** El proyecto usa dos *buckets* privados: uno guarda las fotos que suben los usuarios y otro guarda los ficheros del *front-end*. En el *bucket* de fotos se aplican tres medidas, cada una con un objetivo. Block Public Access está activado, de modo que nadie puede leer ni listar los objetos desde fuera de la cuenta. El versionado está activado, de modo que si alguien borra o sobrescribe una foto por error, la versión anterior se puede recuperar. Por último, una regla de ciclo de vida elimina las versiones antiguas a los 30 días, para que el versionado no acumule coste indefinidamente.
+**Ejemplo del proyecto DAW.** El proyecto usa dos *buckets* privados, uno para las fotos que suben los usuarios y otro para los ficheros del *front-end*, y en cada uno se aplica una medida con un objetivo concreto:
 
-La API es el único componente que accede al *bucket* de fotos. Para subir las fotos usa los permisos de su rol de IAM, así que no hay claves de acceso escritas en el código. Para mostrarlas, genera una URL prefirmada por cada foto y se la entrega al navegador, que la descarga directamente de S3 hasta que el enlace caduca. El *bucket* del *front-end* tampoco es público: lo sirve CloudFront, que es el único autorizado a leerlo y el que entrega la web a los usuarios por HTTPS.
+| *Bucket* | Medida | Para qué |
+| --- | --- | --- |
+| Fotos | Block Public Access activado | Nadie puede leer ni listar las fotos desde fuera de la cuenta. |
+| Fotos | Versionado activado | Una foto borrada o sobrescrita por error se puede recuperar. |
+| Fotos | Regla de ciclo de vida que elimina las versiones no actuales a los 30 días | El versionado no acumula coste indefinidamente. |
+| *Front-end* | Privado y servido por CloudFront | Los usuarios reciben la web por HTTPS y solo CloudFront puede leer el *bucket*. |
+
+La API es el único componente que accede al *bucket* de fotos, y lo hace así:
+
+1. Para **subir** una foto, usa los permisos de su rol de IAM, de modo que no hay claves de acceso escritas en el código.
+2. Para **mostrarla**, genera una URL prefirmada y se la entrega al navegador.
+3. El navegador **descarga** la foto directamente de S3 con esa URL, hasta que caduca.
 
 !!! warning "Errores frecuentes"
     - Abrir el *bucket* a todo internet para la demo, en lugar de servir la foto con una URL prefirmada o con CloudFront.
@@ -197,29 +304,63 @@ La API es el único componente que accede al *bucket* de fotos. Para subir las f
 
 **[Amazon EBS](#ebs)** es el almacenamiento de bloques de EC2. Un **[volumen EBS](#volumen-ebs)** es un disco virtual que se adjunta a una instancia y que el SO ve como un dispositivo más, igual que un disco SATA o NVMe en un servidor físico: puedes darle formato, montarlo y crear en él carpetas y ficheros. Como viste en el [Tema 4](../04-computo-serverless/tema4.md#disco-ebs-frente-a-instance-store), el disco raíz de cada EC2 es un volumen EBS, y en él se guardan el sistema operativo, cuyas actualizaciones de seguridad instalas tú, el entorno de ejecución (por ejemplo, Node.js o PHP) y el código de la aplicación.
 
-Aunque es un disco en red, el volumen no está repartido por toda la región, sino que vive en **una sola AZ**, donde AWS lo replica automáticamente para protegerlo frente al fallo de un componente. Por eso el volumen y la instancia tienen que estar en la **misma AZ**: si creas el volumen en `us-east-1b` y la instancia está en `us-east-1a`, no podrás adjuntarlo. Además, un volumen se adjunta a una sola instancia a la vez; la opción *Multi-Attach* de algunos tipos queda fuera de este módulo.
+#### Características de un volumen
 
-Los volúmenes se dividen en dos grandes grupos. Por un lado, los respaldados por SSD (*Solid State Drive*, unidad de estado sólido) están pensados para cargas con un gran número de lecturas y escrituras aleatorias, que se miden en [IOPS](#iops) (*Input/Output Operations Per Second*, operaciones de entrada/salida por segundo): **[gp3](#gp3)**, de propósito general, es el tipo por defecto en los labs y el adecuado para la mayoría de cargas, mientras que **[io2](#io2)** ofrece IOPS aprovisionadas para bases de datos exigentes. Por otro lado, los respaldados por HDD (*Hard Disk Drive*, disco duro), **st1** y **sc1**, ofrecen un alto rendimiento en lecturas y escrituras secuenciales a menor precio, adecuado para registros de gran tamaño o datos fríos, pero no sirven como disco de arranque.
+| Característica | Qué significa en la práctica |
+| --- | --- |
+| Vive en **una sola AZ** | AWS lo replica dentro de esa AZ frente al fallo de un componente, y la instancia tiene que estar en la **misma AZ**: un volumen de `us-east-1b` no se puede adjuntar a una instancia de `us-east-1a`. |
+| Se adjunta a **una instancia** a la vez | La opción *Multi-Attach* de algunos tipos queda fuera de este módulo. |
+| Se puede **ampliar**, pero no reducir | La ampliación se hace sin detener la instancia. |
+| Se puede **cifrar** | El cifrado se elige al crear el volumen. |
+| Se paga por los **GB aprovisionados** | Se factura mientras el volumen exista, aunque nadie lo monte; un volumen suelto tras terminar una instancia sigue costando. |
+| ***DeleteOnTermination*** | Detener la instancia conserva el volumen; terminarla lo borra solo si esta opción está activada, como ocurre por defecto con el volumen raíz. |
+
+#### Tipos de volumen
+
+Los volúmenes se dividen en dos grupos. Los respaldados por SSD (*Solid State Drive*, unidad de estado sólido) están pensados para un gran número de lecturas y escrituras aleatorias, que se miden en [IOPS](#iops) (*Input/Output Operations Per Second*, operaciones de entrada/salida por segundo). Los respaldados por HDD (*Hard Disk Drive*, disco duro) ofrecen un alto rendimiento en lecturas y escrituras secuenciales a menor precio.
+
+| Tipo | Disco | Pensado para | ¿Sirve de disco de arranque? |
+| --- | --- | --- | --- |
+| **[gp3](#gp3)** | SSD | Propósito general; es el tipo por defecto en los labs y el adecuado para la mayoría de cargas. | Sí |
+| **[io2](#io2)** | SSD | IOPS aprovisionadas para bases de datos exigentes. | Sí |
+| **st1** | HDD | Rendimiento secuencial, por ejemplo registros de gran tamaño. | No |
+| **sc1** | HDD | Datos fríos al menor coste. | No |
 
 <figure markdown="span">
 ![Tipos de volumen EBS: SSD de propósito general y con IOPS aprovisionadas; HDD optimizado para rendimiento y HDD para datos fríos](img/salvador/s3_2.jpg){ width="720" }
 <figcaption>Tipos de volumen EBS: SSD (gp3, io2) para el disco del sistema y las bases de datos; HDD (st1, sc1) para datos secuenciales o fríos.</figcaption>
 </figure>
 
-Un volumen EBS se puede cifrar con facilidad al crearlo y se puede **ampliar** sin detener la instancia, aunque nunca reducir. Se paga por los gigabytes aprovisionados, los uses o no, y mientras el volumen exista; por eso un volumen que queda suelto tras terminar una instancia sigue facturando aunque nadie lo monte. Recuerda también lo que viste en el Tema 4: detener la instancia conserva el volumen, y terminarla lo borra solo si tiene activado *DeleteOnTermination*, que es lo que trae por defecto el volumen raíz.
+#### Instantáneas
 
-<figure markdown="span">
-![Formulario de creación de un volumen EBS: tipo gp3, tamaño, IOPS, rendimiento, AZ, instantánea de origen, cifrado y etiqueta](img/salvador/s3_3.png){ width="720" }
-<figcaption>Crear un volumen gp3: tipo, tamaño en GiB, IOPS, rendimiento y AZ, que debe coincidir con la de la instancia.</figcaption>
-</figure>
+La **[instantánea](#instantanea)** (*snapshot*) es una copia del volumen en un momento concreto. Tiene tres propiedades que conviene distinguir:
 
-La **[instantánea](#instantanea)** (*snapshot*) es una copia del volumen en un momento concreto. AWS la guarda en S3 de forma gestionada, aunque no la veas en tus *buckets*, y por eso no depende de la AZ del volumen: a partir de una instantánea puedes crear un volumen nuevo en cualquier AZ de la región, o incluso copiarla a otra región. Además, las instantáneas son **incrementales**: la primera copia todo el volumen y las siguientes, solo los bloques que han cambiado, lo que reduce el coste de guardar varias.
+1. **Se guarda en S3**, de forma gestionada por AWS, aunque no la veas en tus *buckets*.
+2. **No depende de la AZ del volumen**: a partir de ella puedes crear un volumen nuevo en cualquier AZ de la región, o copiarla a otra región.
+3. **Es incremental**: la primera copia todo el volumen y las siguientes, solo los bloques que han cambiado, lo que reduce el coste de guardar varias.
 
-Sin embargo, una instantánea no es por sí sola un plan de copias de seguridad de la aplicación. Si MySQL estaba a mitad de una escritura cuando la hiciste, la copia refleja ese estado a medias; por eso, antes de una instantánea importante, conviene detener la escritura o la instancia, o asumir ese riesgo. Para programar y centralizar las copias de varios servicios existe **[AWS Backup](#aws-backup)**, que verás junto con el movimiento de datos.
+!!! note "Una instantánea no es un plan de copias de seguridad"
+    Si MySQL estaba a mitad de una escritura cuando hiciste la instantánea, la copia refleja ese estado a medias. Por eso, antes de una instantánea importante, conviene detener la escritura o la instancia. Para programar y centralizar las copias de varios servicios existe **[AWS Backup](#aws-backup)**, que verás junto con el movimiento de datos.
 
-Frente a EBS, el **[instance store](#instance-store)** es un disco local del servidor físico donde corre la instancia, y solo lo ofrecen algunos tipos. Ofrece la latencia más baja porque no viaja por la red, pero es **efímero**: sus datos se pierden cuando la instancia se detiene, hiberna o termina, y también si falla ese hardware. Por eso sirve para cachés o datos temporales que puedes regenerar, y nunca para la única copia de un entregable o de un volcado de la base de datos.
+#### EBS frente a instance store
 
-**Ejemplo del proyecto DAW.** En el proyecto, el disco raíz EBS de la EC2 guarda el SO, Node y el código, que puedes volver a desplegar en cualquier momento; las fotos de los usuarios van a S3 y los datos, a la base de datos del Tema 6. Así, si la instancia falla o la terminas, no pierdes nada que no puedas reconstruir. Si aun así necesitas un disco extra para datos propios de esa máquina, como registros de gran tamaño, creas un volumen gp3 en su misma AZ y programas instantáneas periódicas.
+El **[instance store](#instance-store)** es un disco local del servidor físico donde corre la instancia, y solo lo ofrecen algunos tipos. Las diferencias con EBS deciden para qué sirve cada uno:
+
+| | Volumen EBS | *Instance store* |
+| --- | --- | --- |
+| Dónde está | En la red de la AZ | En el servidor físico de la instancia |
+| Latencia | Baja | La más baja, porque no viaja por la red |
+| Al detener, hibernar o terminar la instancia | Se conserva (salvo *DeleteOnTermination* al terminar) | Se pierde, igual que si falla ese hardware |
+| Uso adecuado | Disco del sistema y datos que deben persistir | Cachés y datos temporales que se pueden regenerar |
+
+**Ejemplo del proyecto DAW.** Cada dato del proyecto se guarda donde no se pierde nada que no se pueda reconstruir:
+
+| Dato | Dónde se guarda | Por qué |
+| --- | --- | --- |
+| SO, Node.js y código de la API | Disco raíz EBS de la EC2 | Se puede volver a desplegar en cualquier momento. |
+| Fotos de los usuarios | S3 | No dependen de la instancia y las sirve la API con URL prefirmadas. |
+| Datos de la aplicación | La base de datos del [Tema 6](../06-bases-de-datos/tema6.md) | Necesitan consultas y transacciones. |
+| Registros de gran tamaño de esa máquina | Un volumen gp3 extra en la misma AZ, con instantáneas periódicas | Son propios de la instancia y conviene poder recuperarlos. |
 
 | Examen CLF | Clase DAW / empresa |
 | --- | --- |
@@ -234,53 +375,89 @@ Frente a EBS, el **[instance store](#instance-store)** es un disco local del ser
 
 ### EFS, FSx y movimiento de datos
 
-**[Amazon EFS](#efs)** es el almacenamiento de archivos gestionado de AWS: un sistema de ficheros en red que las instancias Linux montan con el protocolo **[NFS](#nfs)** (*Network File System*, sistema de ficheros en red), igual que montarías una carpeta compartida de un servidor de la red local. Su gran ventaja es que **varias** instancias pueden montar el mismo sistema de ficheros a la vez, incluso desde AZ distintas de la región, y todas ven los mismos ficheros. Además, es elástico: crece y decrece según lo que guardas, sin reservar un tamaño fijo, y pagas por los gigabytes que usas.
+#### Amazon EFS
 
-EFS encaja cuando la aplicación requiere una carpeta compartida con rutas y permisos de tipo Unix (POSIX), por ejemplo un CMS que escribe en su carpeta de `uploads/` y que no puedes adaptar a S3, o varios procesos que trabajan sobre la misma jerarquía de ficheros. En cambio, no sustituye a S3 para servir objetos por HTTP a escala web, con CDN, URL y políticas de *bucket*. Como cualquier otro recurso de la VPC, el sistema de ficheros tiene su *security group*, que debe permitir el puerto de NFS (2049) desde el de las instancias.
+**[Amazon EFS](#efs)** es el almacenamiento de archivos gestionado de AWS: un sistema de ficheros en red que las instancias Linux montan con el protocolo **[NFS](#nfs)** (*Network File System*, sistema de ficheros en red), igual que montarías una carpeta compartida de un servidor de la red local. Sus dos rasgos principales son estos:
 
-Al igual que S3, EFS también tiene clases de almacenamiento, de modo que los ficheros que nadie abre pueden pasar a una clase de acceso poco frecuente o de archivo, más barata de guardar y más cara de leer. Fíjate en que la idea es la misma que viste con S3: cuanto menos se lee un dato, más barato conviene guardarlo.
+1. **Es compartido**: varias instancias pueden montar el mismo sistema de ficheros a la vez, incluso desde AZ distintas de la región, y todas ven los mismos ficheros.
+2. **Es elástico**: crece y decrece según lo que guardas, sin reservar un tamaño fijo, y pagas por los gigabytes que usas.
+
+EFS encaja cuando la aplicación requiere una carpeta compartida con rutas y permisos de tipo Unix (POSIX), por ejemplo un CMS que escribe en su carpeta `uploads/` y que no puedes adaptar a S3. En cambio, no sustituye a S3 para servir objetos por HTTP a escala web, con CDN, URL y políticas de *bucket*.
+
+!!! note "Puerto de NFS"
+    Como cualquier otro recurso de la VPC, el sistema de ficheros tiene su *security group*, que debe permitir el puerto de NFS (2049) desde el de las instancias.
+
+Al igual que S3, EFS tiene clases de almacenamiento, de modo que los ficheros que nadie abre pueden pasar a una clase de acceso poco frecuente o de archivo, más barata de guardar y más cara de leer. La idea es la misma que viste con S3: cuanto menos se lee un dato, más barato conviene guardarlo.
 
 <figure markdown="span">
 ![Tabla de precios de EFS: almacenamiento estándar, acceso poco frecuente y archivo por GB al mes, y cargos por lectura y escritura](img/salvador/s3_9.png){ width="800" }
 <figcaption>Clases de EFS con precios orientativos por GB al mes; consulta los actuales en la página de precios de AWS.</figcaption>
 </figure>
 
-**[Amazon FSx](#fsx)**, por su parte, agrupa sistemas de ficheros gestionados para cuando EFS no encaja, porque la carga necesita otro protocolo o un software concreto. FSx for Windows File Server ofrece carpetas compartidas de Windows con el protocolo **[SMB](#smb)** (*Server Message Block*) e integración con Active Directory; FSx for Lustre da alto rendimiento para cálculo intensivo; y FSx for NetApp ONTAP u OpenZFS ofrece los sistemas de ficheros de esos fabricantes. En el CLF basta con reconocer el caso: «necesito un servidor de ficheros Windows en AWS» lleva a FSx, no a un EBS compartido configurado manualmente.
+#### Amazon FSx
 
-Hasta ahora has visto dónde guardar los datos de una aplicación nueva; sin embargo, una empresa que migra a AWS ya tiene sus datos, que pueden sumar decenas de terabytes, en su propio centro de proceso de datos (CPD), y necesita moverlos o mantenerlos conectados. Para esos escenarios, que forman parte del temario del CLF-C02, AWS ofrece los servicios que se describen a continuación.
+**[Amazon FSx](#fsx)** agrupa sistemas de ficheros gestionados para cuando EFS no encaja, porque la carga necesita otro protocolo o un software concreto:
 
-- **[Storage Gateway](#storage-gateway)** es un servicio híbrido: instalas en el CPD una máquina virtual que presenta a los servidores locales una carpeta, un disco o una cinta virtual, mientras guarda los datos en AWS por detrás. Encaja cuando la empresa sigue trabajando en sus instalaciones (*on-premises*), pero quiere llevar a la nube sus copias o sus ficheros.
-- **[DataSync](#datasync)** automatiza y acelera la copia de datos por la red entre los almacenes locales y AWS (S3, EFS o FSx), y encaja en migraciones o sincronizaciones periódicas.
-- La **[Snow Family](#snow-family)** son dispositivos físicos que AWS envía a la empresa, que esta llena en su CPD y devuelve por mensajería. Se usa cuando hay tantos datos que transferirlos por la red, incluso por una VPN (*Virtual Private Network*, red privada virtual), tardaría semanas. AWS ha ido limitando estos dispositivos en favor de la transferencia por red, pero el concepto sigue apareciendo en el examen.
-- **[AWS Backup](#aws-backup)** centraliza y programa las copias de seguridad de varios servicios (EBS, EFS, RDS…) con políticas de retención, en lugar de crear las instantáneas manualmente.
+| Variante | Para qué sirve |
+| --- | --- |
+| FSx for Windows File Server | Carpetas compartidas de Windows con el protocolo **[SMB](#smb)** (*Server Message Block*) e integración con Active Directory. |
+| FSx for Lustre | Alto rendimiento para cálculo intensivo. |
+| FSx for NetApp ONTAP y FSx for OpenZFS | Los sistemas de ficheros de esos fabricantes, gestionados por AWS. |
 
-**Ejemplo del proyecto DAW.** En un proyecto de DAW sobre Linux y Node, S3 y EBS cubren las necesidades de almacenamiento, y EFS solo se añade si una aplicación heredada exige una carpeta compartida. FSx, Storage Gateway o Snow Family aparecen cuando el cliente mantiene un entorno Windows o un CPD propio, como ocurre en empresas en las que puedes hacer la formación en empresa.
+En el CLF basta con reconocer el caso: «necesito un servidor de ficheros Windows en AWS» lleva a FSx, no a un EBS compartido configurado manualmente.
+
+#### Migración y entornos híbridos
+
+Hasta ahora has visto dónde guardar los datos de una aplicación nueva. Sin embargo, una empresa que migra a AWS ya tiene sus datos, que pueden sumar decenas de terabytes, en su propio centro de proceso de datos (CPD), y necesita moverlos o mantenerlos conectados. Para esos escenarios, que forman parte del temario del CLF-C02, AWS ofrece estos servicios:
+
+| Servicio | Qué hace | Cuándo encaja |
+| --- | --- | --- |
+| **[Storage Gateway](#storage-gateway)** | Una máquina virtual instalada en el CPD presenta a los servidores locales una carpeta, un disco o una cinta virtual, mientras guarda los datos en AWS. | La empresa sigue trabajando en sus instalaciones (*on-premises*), pero quiere llevar a la nube sus copias o sus ficheros. |
+| **[DataSync](#datasync)** | Automatiza y acelera la copia de datos por la red entre los almacenes locales y AWS (S3, EFS o FSx). | Migraciones o sincronizaciones periódicas. |
+| **[Snow Family](#snow-family)** | Dispositivos físicos que AWS envía a la empresa, que esta llena en su CPD y devuelve por mensajería. | Hay tantos datos que transferirlos por la red, incluso por una VPN (*Virtual Private Network*, red privada virtual), tardaría semanas. |
+| **[AWS Backup](#aws-backup)** | Centraliza y programa las copias de seguridad de varios servicios (EBS, EFS, RDS…) con políticas de retención. | Sustituir las instantáneas manuales por copias programadas. |
+
+AWS ha ido limitando los dispositivos de la Snow Family en favor de la transferencia por red, pero el concepto sigue apareciendo en el examen.
+
+**Ejemplo del proyecto DAW.** En un proyecto de DAW sobre Linux y Node.js, S3 y EBS cubren las necesidades de almacenamiento, y EFS solo se añade si una aplicación heredada exige una carpeta compartida. FSx, Storage Gateway o la Snow Family aparecen cuando el cliente mantiene un entorno Windows o un CPD propio, como ocurre en empresas en las que puedes hacer la formación en empresa.
 
 !!! warning "Errores frecuentes"
     - Usar EFS para servir las fotos de una web a los usuarios de internet, cuando S3 con CloudFront ofrece caché en ubicaciones perimetrales y un coste menor.
     - Olvidar abrir el puerto de NFS en el *security group* del EFS y no poder montarlo desde las instancias.
-    - Elegir Snow Family para unas decenas de gigabytes que se transfieren por la red en minutos.
+    - Elegir la Snow Family para unas decenas de gigabytes que se transfieren por la red en minutos.
 
 ### Relación con otros temas
 
-Como ves, el almacenamiento se cruza con casi todo el módulo. S3 y CloudFront, del Tema 3, sirven el front y los ficheros estáticos; EBS nace con cada EC2 del Tema 4 y comparte su AZ; e IAM, del Tema 2, decide quién puede hacer `s3:GetObject` o adjuntar un volumen. Por último, las bases de datos del Tema 6 no se sustituyen por un *bucket*, porque S3 guarda objetos completos y no transacciones SQL, aunque las bases de datos gestionadas sí usan EBS y S3 por debajo para sus discos y sus copias.
+El almacenamiento se cruza con casi todo el módulo:
+
+| Tema | Relación con el almacenamiento |
+| --- | --- |
+| [Tema 2](../02-seguridad-iam/tema2.md): IAM | Decide quién puede hacer `s3:GetObject` o adjuntar un volumen. |
+| [Tema 3](../03-redes-entrega-contenido/tema3.md): redes y CloudFront | S3 y CloudFront sirven el *front-end* y los ficheros estáticos. |
+| [Tema 4](../04-computo-serverless/tema4.md): cómputo | EBS nace con cada EC2 y comparte su AZ. |
+| [Tema 6](../06-bases-de-datos/tema6.md): bases de datos | No se sustituyen por un *bucket*, porque S3 guarda objetos completos y no transacciones SQL, aunque las bases de datos gestionadas usan EBS y S3 por debajo para sus discos y sus copias. |
 
 ### El lab del Módulo 7: Ejercicio de laboratorio 4 — Trabajo con EBS
 
-En tu clase de *Cloud Foundations*, el lab del **Módulo 7** se llama **Ejercicio de laboratorio 4 — Trabajo con EBS**, y trabajas en la **región que indique el lab**. El hilo es de **bloque**, no de S3: creas un volumen, lo adjuntas a una EC2, le das formato, lo montas y, por último, creas una **instantánea** y restauras a partir de ella. La figura siguiente resume esos pasos.
+En tu clase de *Cloud Foundations*, el lab del **Módulo 7** se llama **Ejercicio de laboratorio 4 — Trabajo con EBS**, y trabajas en la **región que indique el lab**. El hilo es de **bloque**, no de S3: creas un volumen, lo adjuntas a una EC2, le das formato, lo montas y, por último, creas una **instantánea** y restauras a partir de ella.
 
 <figure markdown="span">
 ![Pasos del lab de EBS: crear el volumen en la AZ de la instancia, adjuntarlo, darle formato, montarlo y crear y restaurar una instantánea](img/diagramas/ebs-lab-flujo.svg){ width="800" }
 <figcaption>Los cuatro primeros pasos ocurren dentro de una AZ; la instantánea, en cambio, se puede restaurar en cualquier AZ de la región.</figcaption>
 </figure>
 
-En primer lugar, **creas el volumen** en la **misma AZ** que la instancia a la que lo vas a asociar; si eliges otra AZ, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna *Availability Zone* de la instancia en la consola de EC2. Después eliges el tipo (gp3, salvo que el enunciado indique otro) y el tamaño que fije el enunciado.
+1. **Crea el volumen** en la **misma AZ** que la instancia; si eliges otra, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna *Availability Zone* de la instancia en la consola de EC2. Elige el tipo gp3, salvo que el enunciado indique otro, y el tamaño que fije el enunciado.
+2. **Adjunta** (*attach*) el volumen a la instancia. AWS conecta el dispositivo, pero el sistema operativo aún no tiene en él un sistema de ficheros que pueda usar.
+3. **Da formato** al volumen, es decir, crea en él el sistema de ficheros. Sin formato, el SO no puede guardar ficheros en el volumen.
+4. **Monta** el volumen en una ruta del SO y crea un fichero de prueba para comprobar que el disco extra funciona aparte del disco raíz. Sin montaje, el dispositivo existe, pero no se usa en ninguna ruta.
+5. **Crea una instantánea** del volumen y **restaura** a partir de ella, creando un volumen nuevo desde la instantánea o siguiendo el flujo que marque el lab.
 
-A continuación **adjuntas** (*attach*) el volumen a la instancia. Hasta aquí AWS ha conectado el dispositivo, pero el sistema operativo aún no tiene en ese disco un sistema de ficheros que pueda usar.
+<figure markdown="span">
+![Formulario de creación de un volumen EBS: tipo gp3, tamaño, IOPS, rendimiento, AZ, instantánea de origen, cifrado y etiqueta](img/salvador/s3_3.png){ width="720" }
+<figcaption>Paso 1, crear un volumen gp3: tipo, tamaño en GiB, IOPS, rendimiento y AZ, que debe coincidir con la de la instancia.</figcaption>
+</figure>
 
-Luego **das formato** al volumen, es decir, creas en él el sistema de ficheros, y lo **montas** en una ruta del SO. Sin formato, el SO no puede guardar ficheros en el volumen; sin montaje, el dispositivo existe, pero no lo usas en ninguna ruta. Una vez montado, creas un fichero de prueba para comprobar que el disco extra funciona aparte del disco raíz.
-
-Por último, **creas una instantánea** del volumen y **restauras** a partir de ella, creando un volumen nuevo desde la instantánea o siguiendo el flujo que marque el lab. La instantánea sirve para recuperar un punto en el tiempo si borras datos o para clonar el volumen; no sustituye un plan de copias de seguridad completo de la aplicación, pero en Foundations es la pieza que debes saber explicar.
+La instantánea sirve para recuperar un punto en el tiempo si borras datos o para clonar el volumen. No sustituye un plan de copias de seguridad completo de la aplicación, pero en Foundations es la pieza que debes saber explicar.
 
 Respecto al diseño del proyecto de DAW (fotos en S3, disco de la máquina virtual en EBS y carpeta compartida en EFS), este lab practica de verdad EBS: AZ, formato, montaje e instantánea. Ahora bien, **no** sustituye el diseño de las subidas en S3, así que en el `.md` de **PR501** deja claro qué estilo de almacenamiento has practicado y por qué el volumen no es el sitio donde guardar las fotos de los usuarios si mañana hay dos instancias.
 
@@ -288,9 +465,18 @@ Respecto al diseño del proyecto de DAW (fotos en S3, disco de la máquina virtu
 
 ## Bloque Ampliación Practitioner (CLF-C02)
 
-El examen premia elegir el **estilo** de almacenamiento (objeto, bloque o archivo) según cómo accede la aplicación, y no olvidar la **salida de datos** al estimar la factura. Glacier es un conjunto de clases de archivo de S3, no un disco del sistema operativo, y su coste de recuperación es parte de la respuesta. Del mismo modo, Storage Gateway, DataSync y Snow Family aparecen como respuesta cuando el escenario describe una migración masiva o un entorno híbrido, no cuando solo hay que subir una foto desde la API.
+El examen premia elegir el **estilo** de almacenamiento (objeto, bloque o archivo) según cómo accede la aplicación, y no olvidar la **salida de datos** al estimar la factura. Para elegir el servicio, fíjate en lo que describe el enunciado:
 
-Si el enunciado habla de **compartir ficheros entre varias instancias Linux**, piensa en EFS; si habla de **carpetas compartidas de Windows**, en FSx; y si habla del **disco de una instancia** o de una base de datos instalada en ella, en EBS. Por último, cuando describe datos que se leen **una o dos veces al año** y deben guardarse durante años, la respuesta es una clase de Glacier, a la que se llega con una regla de ciclo de vida.
+| Si el enunciado describe… | La respuesta es… |
+| --- | --- |
+| Compartir ficheros entre varias instancias Linux | EFS |
+| Carpetas compartidas de Windows | FSx for Windows File Server |
+| El disco de una instancia o una base de datos instalada en ella | EBS |
+| Ficheros de usuario, copias o un *front-end* estático | S3 |
+| Datos que se leen una o dos veces al año y deben guardarse durante años | Una clase de Glacier, a la que se llega con una regla de ciclo de vida |
+| Una migración masiva o un entorno híbrido | Storage Gateway, DataSync o la Snow Family |
+
+Ten en cuenta que Glacier es un conjunto de clases de archivo de S3, no un disco del sistema operativo, y que su coste de recuperación es parte de la respuesta. Del mismo modo, Storage Gateway, DataSync y la Snow Family no son la respuesta cuando solo hay que subir una foto desde la API.
 
 !!! tip "Para el CLF"
     S3 no sustituye al EBS del sistema operativo, y EFS no es lo mismo que el volumen de una sola máquina virtual. Si sirves un volumen alto de tráfico desde un *bucket* sin CDN, el coste que más crece es la salida de datos. Tienes ampliación y **autocheck de certificación** en [Certificación § Tema 5](../99-certificacion/certificacion.md#tema-5).
@@ -303,13 +489,13 @@ Si el enunciado habla de **compartir ficheros entre varias instancias Linux**, p
 
 <iframe src="https://www.youtube.com/embed/OkGNAHtVCq8" title="ATTA AWS Academy 02 S3 — Profe Santos Cloud" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
 
-Vídeo: Profe Santos Cloud (YouTube). Fíjate en cómo se sube un objeto y en el bloqueo de acceso público: el error 403 demuestra que el bloqueo funciona, no que el lab haya fallado.
+Vídeo: Profe Santos Cloud (YouTube). Muestra cómo se crea un *bucket*, se suben los ficheros de una web y se publica en tres pasos: activar el alojamiento de sitios web estáticos, desbloquear el acceso público y añadir una política de *bucket* que permite leer los objetos. Ten en cuenta que abrir el *bucket* solo es aceptable para practicar, como se explica en el apartado [Web estática en S3](#web-estatica-en-s3).
 
 **Extra (opcional).** [S3 Static Web](https://www.youtube.com/watch?v=GMsD5XIfRLc) (~8 min), que muestra el alojamiento estático mínimo. Vídeo: Profe Santos Cloud (YouTube).
 
-**Extra.** [Web estática en S3](https://www.youtube.com/watch?v=HTmkUgp3XdY), con la creación del *bucket*, la activación de *static website hosting* y la prueba del punto de enlace.
+**Extra.** [S3 WebEstatica](https://www.youtube.com/watch?v=HTmkUgp3XdY) (~20 min). Vídeo: Salva Serrano Pérez (YouTube). Además de publicar la web estática, activa el versionado, crea reglas de ciclo de vida para las versiones antiguas y configura la réplica del *bucket* en otra región.
 
-<iframe src="https://www.youtube.com/embed/HTmkUgp3XdY" title="Web estática en S3" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+<iframe src="https://www.youtube.com/embed/HTmkUgp3XdY" title="S3 WebEstatica — Salva Serrano Pérez" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
 
 ---
 
@@ -416,6 +602,9 @@ Función de S3 que conserva las versiones anteriores de un objeto cuando se sobr
 
 **URL prefirmada**{: #url-prefirmada}
 *Presigned URL*: enlace temporal y firmado que permite leer o escribir un objeto privado sin abrir el *bucket* al público.
+
+**punto de enlace web**{: #punto-de-enlace-web}
+*Website endpoint*: URL pública que S3 asigna a un *bucket* con el alojamiento de sitios web estáticos activado, formada con el nombre del *bucket* y la región, por ejemplo `http://fotos-daw.s3-website-us-east-1.amazonaws.com`. Solo sirve HTTP y exige que el *bucket* permita la lectura pública.
 
 **política de bucket**{: #politica-de-bucket}
 Documento JSON asociado al *bucket* que permite o deniega acciones sobre él; AWS lo evalúa junto con las políticas de IAM.
