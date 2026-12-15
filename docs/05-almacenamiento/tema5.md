@@ -183,7 +183,9 @@ Por otra parte, una EC2 de una subred privada que quiere hablar con S3 sale, si 
 <figcaption>Con un punto de enlace de tipo <em>gateway</em>, el tráfico hacia S3 no sale de la red de AWS.</figcaption>
 </figure>
 
-**Ejemplo del proyecto DAW.** En el proyecto, el *bucket* de fotos tiene Block Public Access activado y el versionado encendido, con una regla de ciclo de vida que borra las versiones antiguas a los 30 días. La API sube las fotos con su rol de IAM, sin claves de acceso guardadas en el código, y las muestra con URL prefirmadas; el front, en otro *bucket* privado, se sirve con CloudFront. Así nadie puede listar el *bucket* desde fuera y un borrado accidental tiene vuelta atrás.
+**Ejemplo del proyecto DAW.** El proyecto usa dos *buckets* privados: uno guarda las fotos que suben los usuarios y otro guarda los ficheros del *front-end*. En el *bucket* de fotos se aplican tres medidas, cada una con un objetivo. Block Public Access está activado, de modo que nadie puede leer ni listar los objetos desde fuera de la cuenta. El versionado está activado, de modo que si alguien borra o sobrescribe una foto por error, la versión anterior se puede recuperar. Por último, una regla de ciclo de vida elimina las versiones antiguas a los 30 días, para que el versionado no acumule coste indefinidamente.
+
+La API es el único componente que accede al *bucket* de fotos. Para subir las fotos usa los permisos de su rol de IAM, así que no hay claves de acceso escritas en el código. Para mostrarlas, genera una URL prefirmada por cada foto y se la entrega al navegador, que la descarga directamente de S3 hasta que el enlace caduca. El *bucket* del *front-end* tampoco es público: lo sirve CloudFront, que es el único autorizado a leerlo y el que entrega la web a los usuarios por HTTPS.
 
 !!! warning "Errores frecuentes"
     - Abrir el *bucket* a todo internet para la demo, en lugar de servir la foto con una URL prefirmada o con CloudFront.
