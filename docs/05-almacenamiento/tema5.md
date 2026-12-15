@@ -489,13 +489,13 @@ Ten en cuenta que Glacier es un conjunto de clases de archivo de S3, no un disco
 
 <iframe src="https://www.youtube.com/embed/OkGNAHtVCq8" title="ATTA AWS Academy 02 S3 — Profe Santos Cloud" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
 
-Vídeo: Profe Santos Cloud (YouTube). Fíjate en cómo se sube un objeto y en el bloqueo de acceso público: el error 403 demuestra que el bloqueo funciona, no que el lab haya fallado.
+Vídeo: Profe Santos Cloud (YouTube). Muestra cómo se crea un *bucket*, se suben los ficheros de una web y se publica en tres pasos: activar el alojamiento de sitios web estáticos, desbloquear el acceso público y añadir una política de *bucket* que permite leer los objetos. Ten en cuenta que abrir el *bucket* solo es aceptable para practicar, como se explica en el apartado [Web estática en S3](#web-estatica-en-s3).
 
 **Extra (opcional).** [S3 Static Web](https://www.youtube.com/watch?v=GMsD5XIfRLc) (~8 min), que muestra el alojamiento estático mínimo. Vídeo: Profe Santos Cloud (YouTube).
 
-**Extra.** [Web estática en S3](https://www.youtube.com/watch?v=HTmkUgp3XdY), con la creación del *bucket*, la activación de *static website hosting* y la prueba del punto de enlace.
+**Extra.** [S3 WebEstatica](https://www.youtube.com/watch?v=HTmkUgp3XdY) (~20 min). Vídeo: Salva Serrano Pérez (YouTube). Además de publicar la web estática, activa el versionado, crea reglas de ciclo de vida para las versiones antiguas y configura la réplica del *bucket* en otra región.
 
-<iframe src="https://www.youtube.com/embed/HTmkUgp3XdY" title="Web estática en S3" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+<iframe src="https://www.youtube.com/embed/HTmkUgp3XdY" title="S3 WebEstatica — Salva Serrano Pérez" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
 
 ---
 
