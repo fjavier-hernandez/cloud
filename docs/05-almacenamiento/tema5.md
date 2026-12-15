@@ -491,6 +491,16 @@ Ten en cuenta que Glacier es un conjunto de clases de archivo de S3, no un disco
 
 Vídeo: Profe Santos Cloud (YouTube). Muestra cómo se crea un *bucket*, se suben los ficheros de una web y se publica en tres pasos: activar el alojamiento de sitios web estáticos, desbloquear el acceso público y añadir una política de *bucket* que permite leer los objetos. Ten en cuenta que abrir el *bucket* solo es aceptable para practicar, como se explica en el apartado [Web estática en S3](#web-estatica-en-s3).
 
+**Para el lab de EBS.** [AWS Storage EBS](https://www.youtube.com/watch?v=PoHK1iBaVHI) (~2 h). Vídeo: Profe Santos Cloud (YouTube). Es la grabación de una clase de 2021, con la consola de entonces y volúmenes gp2, pero recorre los mismos pasos que el lab del Módulo 7. No hace falta verla entera; estos son los fragmentos que corresponden a cada paso:
+
+| Paso del lab | Fragmento del vídeo |
+| --- | --- |
+| Crear el volumen en la AZ de la instancia | [49:00](https://www.youtube.com/watch?v=PoHK1iBaVHI&t=2940s) a 61:00 |
+| Adjuntar el volumen a la instancia | [61:00](https://www.youtube.com/watch?v=PoHK1iBaVHI&t=3660s) a 62:00 |
+| Dar formato y montar el volumen en Linux | [79:30](https://www.youtube.com/watch?v=PoHK1iBaVHI&t=4770s) a 85:00 |
+| Montarlo de forma permanente con `/etc/fstab` | [85:20](https://www.youtube.com/watch?v=PoHK1iBaVHI&t=5120s) a 89:30 |
+| Crear una instantánea, copiarla y crear un volumen a partir de ella | [107:20](https://www.youtube.com/watch?v=PoHK1iBaVHI&t=6440s) a 115:30 |
+
 **Extra (opcional).** [S3 Static Web](https://www.youtube.com/watch?v=GMsD5XIfRLc) (~8 min), que muestra el alojamiento estático mínimo. Vídeo: Profe Santos Cloud (YouTube).
 
 **Extra.** [S3 WebEstatica](https://www.youtube.com/watch?v=HTmkUgp3XdY) (~20 min). Vídeo: Salva Serrano Pérez (YouTube). Además de publicar la web estática, activa el versionado, crea reglas de ciclo de vida para las versiones antiguas y configura la réplica del *bucket* en otra región.
