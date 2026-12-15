@@ -55,7 +55,7 @@ Este cuestionario es solo para ti: te ayuda a ver qué dominas ya y qué te falt
 
 1. S3 es un **almacén de objetos**: la aplicación guarda y descarga ficheros completos mediante la API o una URL, pero el SO de la EC2 no lo ve como un disco. El disco del sistema de una EC2 es un volumen **EBS**.
 
-2. Usas **EBS** cuando el SO o un programa necesitan un disco montado en esa máquina virtual, como el disco del sistema o datos que solo usa esa instancia. Los ficheros que suben los usuarios y que deben verse desde cualquier instancia van mejor en un *bucket*.
+2. Usas **EBS** cuando el sistema operativo (SO) o un programa necesitan un disco montado en esa máquina virtual, como el disco del sistema o datos que solo usa esa instancia. Los ficheros que suben los usuarios y que deben verse desde cualquier instancia van mejor en un *bucket*.
 
 3. **EFS**, porque es una carpeta de red que pueden montar a la vez varias instancias, incluso en AZ distintas de la región. Un volumen EBS, en cambio, se adjunta a una instancia de su misma AZ.
 
@@ -195,7 +195,7 @@ La API es el único componente que accede al *bucket* de fotos. Para subir las f
 
 ### Amazon EBS
 
-**[Amazon EBS](#ebs)** es el almacenamiento de bloques de EC2. Un **[volumen EBS](#volumen-ebs)** es un disco virtual que se adjunta a una instancia y que el SO ve como un dispositivo más, igual que un disco SATA o NVMe en un servidor físico: puedes darle formato, montarlo y crear en él carpetas y ficheros. Como viste en el [Tema 4](../04-computo-serverless/tema4.md#disco-ebs-frente-a-instance-store), el disco raíz de cada EC2 es un volumen EBS, y ahí viven el SO, que tú parcheas, el entorno de ejecución (Node, PHP…) y el código de la aplicación.
+**[Amazon EBS](#ebs)** es el almacenamiento de bloques de EC2. Un **[volumen EBS](#volumen-ebs)** es un disco virtual que se adjunta a una instancia y que el SO ve como un dispositivo más, igual que un disco SATA o NVMe en un servidor físico: puedes darle formato, montarlo y crear en él carpetas y ficheros. Como viste en el [Tema 4](../04-computo-serverless/tema4.md#disco-ebs-frente-a-instance-store), el disco raíz de cada EC2 es un volumen EBS, y en él se guardan el sistema operativo, cuyas actualizaciones de seguridad instalas tú, el entorno de ejecución (por ejemplo, Node.js o PHP) y el código de la aplicación.
 
 Aunque es un disco en red, el volumen no está repartido por toda la región, sino que vive en **una sola AZ**, donde AWS lo replica automáticamente para protegerlo frente al fallo de un componente. Por eso el volumen y la instancia tienen que estar en la **misma AZ**: si creas el volumen en `us-east-1b` y la instancia está en `us-east-1a`, no podrás adjuntarlo. Además, un volumen se adjunta a una sola instancia a la vez; la opción *Multi-Attach* de algunos tipos queda fuera de este módulo.
 
