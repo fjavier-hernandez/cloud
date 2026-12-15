@@ -162,25 +162,93 @@ Por último, el punto de enlace web tiene dos limitaciones que lo dejan para pru
 
 #### Versionado y borrados
 
-El **[versionado](#versionado)** es una opción del *bucket* que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Imagina que un script de despliegue sobrescribe `avatar/user-42.jpg` con un fichero vacío, o que alguien borra la clave «para limpiar». Sin versionado, la versión buena se ha perdido; con versionado, S3 guarda la anterior y, al borrar, no destruye el historial, sino que añade un **marcador de borrado** (*delete marker*) que oculta el objeto y que puedes quitar para recuperarlo. Por eso el versionado salva tanto un error en las prácticas como un despliegue fallido del proyecto intermodular.
+El **[versionado](#versionado)** es una opción del *bucket* que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Sirve para deshacer errores: si un script de despliegue sobrescribe `avatar/user-42.jpg` con un fichero vacío, o alguien borra la clave «para limpiar», la versión buena sigue guardada. Al borrar un objeto versionado, S3 no destruye nada, sino que añade un **marcador de borrado** (*delete marker*) que oculta el objeto y que se puede quitar para recuperarlo.
 
-El versionado viene desactivado y se activa en cada *bucket* por separado. En la consola de S3 abres el *bucket*, entras en la pestaña **Propiedades** (*Properties*) y, en el apartado **Control de versiones de buckets** (*Bucket Versioning*), pulsas **Editar**, eliges **Habilitar** y guardas los cambios. A partir de ese momento, cada objeto que subes o sobrescribes recibe un identificador de versión. Ten en cuenta que el versionado, una vez activado, no se puede desactivar: solo se puede **suspender**, lo que deja de crear versiones nuevas pero conserva las que ya existen.
+<figure markdown="span">
+![Cuatro estados de la clave avatar/user-42.jpg: subida de v1, sobrescritura con v2, borrado con un marcador que oculta el objeto y recuperación al eliminar el marcador](img/diagramas/s3-versionado.svg){ width="800" }
+<figcaption>Con el versionado, sobrescribir y borrar no destruyen la versión anterior.</figcaption>
+</figure>
 
-Para recuperar un objeto, entras en la pestaña **Objetos** (*Objects*) y activas el interruptor **Mostrar versiones** (*Show versions*), que muestra todas las versiones de cada clave junto con los marcadores de borrado. Si el objeto se borró, eliminas su marcador de borrado y el objeto vuelve a aparecer con su última versión. Si se sobrescribió, eliminas la versión nueva y la anterior pasa a ser la versión actual. Eliminar una versión concreta, a diferencia de borrar el objeto, sí es definitivo.
+##### Cómo se activa
 
-A cambio, el versionado **cuesta** almacenamiento, porque cada versión ocupa espacio y se factura hasta que se elimina. Si un script sobrescribe la misma foto cada día, el *bucket* acumula una versión nueva diaria aunque el número de objetos no cambie. Por eso conviene combinarlo con una regla de ciclo de vida: en la pestaña **Administración** (*Management*) creas una regla con la acción de eliminar permanentemente las versiones no actuales de los objetos e indicas los días, por ejemplo 30, como en el ejemplo del proyecto DAW del apartado siguiente. En Foundations basta con que reconozcas el mecanismo y el equilibrio entre lo que ganas, la posibilidad de recuperar, y lo que pagas, el espacio de las versiones que se acumulan.
+El versionado viene desactivado y se activa en cada *bucket* por separado, desde la consola de S3:
+
+1. Abre el *bucket* y entra en la pestaña **Propiedades** (*Properties*).
+2. En el apartado **Control de versiones de buckets** (*Bucket Versioning*), pulsa **Editar**.
+3. Elige **Habilitar** y guarda los cambios.
+
+A partir de ese momento, cada objeto que subes o sobrescribes recibe un identificador de versión.
+
+!!! note "Activar es para siempre"
+    Una vez activado, el versionado no se puede desactivar, solo **suspender**. Al suspenderlo, S3 deja de crear versiones nuevas, pero conserva las que ya existen.
+
+##### Cómo se recupera un objeto
+
+1. En la pestaña **Objetos** (*Objects*), activa el interruptor **Mostrar versiones** (*Show versions*). Verás todas las versiones de cada clave y los marcadores de borrado.
+2. Si el objeto **se borró**, elimina su marcador de borrado y el objeto vuelve a aparecer con su última versión.
+3. Si el objeto **se sobrescribió**, elimina la versión nueva y la anterior pasa a ser la versión actual.
+
+Ten en cuenta que eliminar una versión concreta, a diferencia de borrar el objeto, sí es definitivo.
+
+##### Cuánto cuesta y cómo se limita
+
+Cada versión ocupa espacio y se factura hasta que se elimina. Si un script sobrescribe la misma foto cada día, el *bucket* acumula una versión nueva diaria aunque el número de objetos no cambie. Por eso el versionado se combina con una regla de ciclo de vida:
+
+1. En la pestaña **Administración** (*Management*), crea una regla de ciclo de vida.
+2. Elige la acción de eliminar permanentemente las versiones no actuales de los objetos.
+3. Indica los días que se conservan, por ejemplo 30, como en el ejemplo del proyecto DAW del apartado siguiente.
+
+En Foundations basta con que reconozcas el mecanismo y el equilibrio entre lo que ganas, la posibilidad de recuperar, y lo que pagas, el espacio de las versiones que se acumulan.
 
 #### Seguridad en S3 (enlace con el Tema 2)
 
-Un *bucket* mal configurado es una de las causas más habituales de fugas de datos en la nube, y por eso AWS lo crea privado por defecto. El primer control es **[Block Public Access](#block-public-access)** (bloqueo de acceso público), un conjunto de opciones que impiden que el *bucket* o sus objetos se hagan públicos aunque alguien lo intente con una política. Si abres la URL de un objeto y recibes un error 403 con el bloqueo activado, no es un fallo del lab, sino la prueba de que la protección funciona.
+Un *bucket* mal configurado es una de las causas más habituales de fugas de datos en la nube, y por eso AWS lo crea privado por defecto. Para mantenerlo protegido y, a la vez, poder mostrar sus objetos a quien corresponde, S3 ofrece cuatro mecanismos:
 
-El segundo control es la **[política de bucket](#politica-de-bucket)**, un documento JSON (*JavaScript Object Notation*) asociado al *bucket* que permite o deniega acciones sobre él, con la misma sintaxis que las [políticas de IAM](../02-seguridad-iam/tema2.md#politica) del Tema 2. La diferencia está en dónde se ancla: una política de IAM se asigna a un usuario o a un rol y dice qué puede hacer esa identidad, mientras que la política de *bucket* se asigna al recurso y dice quién puede hacer qué sobre él. AWS evalúa ambas a la vez y, como viste en el Tema 2, una denegación explícita siempre gana.
+| Mecanismo | Qué resuelve | Dónde se configura |
+| --- | --- | --- |
+| Block Public Access | Impide que el *bucket* o sus objetos se hagan públicos. | Pestaña **Permisos** del *bucket* |
+| Política de *bucket* | Define quién puede hacer qué sobre el *bucket*. | Pestaña **Permisos** del *bucket* |
+| URL prefirmada | Da acceso temporal a un objeto privado concreto. | La genera la API con su rol de IAM |
+| Punto de enlace de VPC | Lleva el tráfico de la VPC a S3 sin pasar por internet. | En la VPC, sobre la tabla de rutas |
 
-Entonces, ¿cómo muestras una foto privada sin abrir el *bucket* al mundo? La forma correcta es una **[URL prefirmada](#url-prefirmada)** (*presigned URL*): la API, que tiene permisos mediante su rol de IAM, genera un enlace firmado que caduca en el tiempo que fije la API, por ejemplo 15 minutos, y el navegador descarga la foto con él. A mayor escala se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el *bucket*.
+##### Block Public Access
 
-Por el contrario, hacer público el *bucket* para que la foto se vea durante una prueba o una presentación es un error, aunque sea de forma temporal. Cualquier persona que conozca la dirección puede descargar todos sus objetos, y los programas que rastrean internet en busca de *buckets* abiertos pueden copiarlos o indexarlos en buscadores. Además, este fallo es responsabilidad tuya y no de AWS, como se explica en el Tema 2, en el apartado [Cuándo NO echar la culpa a AWS](../02-seguridad-iam/tema2.md#cuando-no-echar-la-culpa-a-aws).
+**[Block Public Access](#block-public-access)** (bloqueo de acceso público) es un conjunto de opciones que impiden que el *bucket* o sus objetos se hagan públicos, aunque alguien lo intente con una política. Viene activado al crear el *bucket* y se consulta en la pestaña **Permisos** (*Permissions*), en el apartado **Bloquear acceso público (configuración del bucket)**.
 
-Por otra parte, una EC2 de una subred privada que quiere hablar con S3 sale, si no configuras nada más, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Para evitarlo existe el [punto de enlace de VPC](../03-redes-entrega-contenido/tema3.md#vpc-endpoint) (*VPC endpoint*) de tipo *gateway* para S3: se añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS sin pasar por internet ni por el NAT, que además cobra por cada gigabyte que procesa. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.
+Si abres la URL de un objeto y recibes un error 403 con el bloqueo activado, no es un fallo del lab, sino la prueba de que la protección funciona.
+
+##### Política de bucket
+
+La **[política de bucket](#politica-de-bucket)** es un documento JSON (*JavaScript Object Notation*) asociado al *bucket* que permite o deniega acciones sobre él. Usa la misma sintaxis que las [políticas de IAM](../02-seguridad-iam/tema2.md#politica) del Tema 2; la diferencia está en dónde se asigna:
+
+| | Política de IAM | Política de *bucket* |
+| --- | --- | --- |
+| Se asigna a | Una identidad: usuario o rol | Un recurso: el *bucket* |
+| Responde a | ¿Qué puede hacer esta identidad? | ¿Quién puede hacer qué sobre este *bucket*? |
+
+AWS evalúa ambas a la vez y, como viste en el Tema 2, una denegación explícita siempre gana.
+
+##### URL prefirmada
+
+¿Cómo muestras entonces una foto privada sin abrir el *bucket* al mundo? Con una **[URL prefirmada](#url-prefirmada)** (*presigned URL*), un enlace firmado que da acceso a un único objeto durante un tiempo limitado:
+
+1. El navegador pide la foto a la API.
+2. La API, que tiene permisos sobre el *bucket* mediante su rol de IAM, genera un enlace firmado que caduca en el tiempo que ella fije, por ejemplo 15 minutos.
+3. El navegador descarga la foto directamente de S3 con ese enlace. Cuando caduca, S3 responde con un error 403.
+
+<figure markdown="span">
+![El navegador pide la foto a la API, la API devuelve una URL firmada con su rol de IAM y el navegador descarga la foto del bucket privado](img/diagramas/s3-url-prefirmada.svg){ width="800" }
+<figcaption>La API firma el enlace; el <em>bucket</em> sigue siendo privado.</figcaption>
+</figure>
+
+Cuando hay muchos usuarios, en lugar de URL prefirmadas se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el *bucket*.
+
+!!! warning "No abras el *bucket* «para la demo»"
+    Hacer público el *bucket* para que una foto se vea durante una prueba o una presentación es un error, aunque sea de forma temporal. Cualquier persona que conozca la dirección puede descargar todos sus objetos, y los programas que rastrean internet en busca de *buckets* abiertos pueden copiarlos o indexarlos en buscadores. Este fallo es responsabilidad tuya y no de AWS, como se explica en el apartado [Cuándo NO echar la culpa a AWS](../02-seguridad-iam/tema2.md#cuando-no-echar-la-culpa-a-aws) del Tema 2.
+
+##### Punto de enlace de VPC
+
+Una EC2 de una subred privada que quiere hablar con S3 sale, si no configuras nada más, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Esto tiene un coste, porque el NAT Gateway cobra por cada gigabyte que procesa. El **[punto de enlace de VPC](../03-redes-entrega-contenido/tema3.md#vpc-endpoint)** (*VPC endpoint*) de tipo *gateway* para S3 lo evita: añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS, sin pasar por internet ni por el NAT. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.
 
 <figure markdown="span">
 ![EC2 en una subred privada que llega a S3 por un punto de enlace de VPC de tipo gateway, frente al camino por el NAT Gateway e internet](img/diagramas/s3-endpoint-vpc.svg){ width="800" }
