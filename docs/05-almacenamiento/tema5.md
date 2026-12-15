@@ -446,16 +446,32 @@ En tu clase de *Cloud Foundations*, el lab del **Módulo 7** se llama **Ejercici
 <figcaption>Los cuatro primeros pasos ocurren dentro de una AZ; la instantánea, en cambio, se puede restaurar en cualquier AZ de la región.</figcaption>
 </figure>
 
-1. **Crea el volumen** en la **misma AZ** que la instancia; si eliges otra, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna *Availability Zone* de la instancia en la consola de EC2. Elige el tipo gp3, salvo que el enunciado indique otro, y el tamaño que fije el enunciado.
-2. **Adjunta** (*attach*) el volumen a la instancia. AWS conecta el dispositivo, pero el sistema operativo aún no tiene en él un sistema de ficheros que pueda usar.
-3. **Da formato** al volumen, es decir, crea en él el sistema de ficheros. Sin formato, el SO no puede guardar ficheros en el volumen.
-4. **Monta** el volumen en una ruta del SO y crea un fichero de prueba para comprobar que el disco extra funciona aparte del disco raíz. Sin montaje, el dispositivo existe, pero no se usa en ninguna ruta.
-5. **Crea una instantánea** del volumen y **restaura** a partir de ella, creando un volumen nuevo desde la instantánea o siguiendo el flujo que marque el lab.
+Debajo de cada paso tienes el fragmento correspondiente de [AWS Storage EBS](https://www.youtube.com/watch?v=PoHK1iBaVHI), una clase grabada de Profe Santos Cloud (YouTube). Es de 2021, así que la consola tiene otro aspecto y usa volúmenes gp2 en lugar de gp3, pero los pasos son los mismos. Cada reproductor empieza y se detiene en el minuto del paso.
+
+**Paso 1. Crea el volumen** en la **misma AZ** que la instancia; si eliges otra, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna *Availability Zone* de la instancia en la consola de EC2. Elige el tipo gp3, salvo que el enunciado indique otro, y el tamaño que fije el enunciado.
 
 <figure markdown="span">
 ![Formulario de creación de un volumen EBS: tipo gp3, tamaño, IOPS, rendimiento, AZ, instantánea de origen, cifrado y etiqueta](img/salvador/s3_3.png){ width="720" }
-<figcaption>Paso 1, crear un volumen gp3: tipo, tamaño en GiB, IOPS, rendimiento y AZ, que debe coincidir con la de la instancia.</figcaption>
+<figcaption>Crear un volumen gp3: tipo, tamaño en GiB, IOPS, rendimiento y AZ, que debe coincidir con la de la instancia.</figcaption>
 </figure>
+
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=2940&end=3660" title="Paso 1, crear el volumen — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+**Paso 2. Adjunta** (*attach*) el volumen a la instancia. AWS conecta el dispositivo, pero el sistema operativo aún no tiene en él un sistema de ficheros que pueda usar.
+
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=3660&end=3780" title="Paso 2, adjuntar el volumen — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+**Paso 3. Da formato** al volumen, es decir, crea en él el sistema de ficheros, y **móntalo** en una ruta del SO. Sin formato, el SO no puede guardar ficheros en el volumen; sin montaje, el dispositivo existe, pero no se usa en ninguna ruta. Crea un fichero de prueba para comprobar que el disco extra funciona aparte del disco raíz.
+
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=4770&end=5120" title="Paso 3, formato y montaje — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+**Paso 4. Haz el montaje permanente.** Un montaje hecho a mano se pierde al reiniciar la instancia; para que el volumen se monte solo en cada arranque, se añade una línea al fichero `/etc/fstab`.
+
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=5120&end=5370" title="Paso 4, montaje permanente con fstab — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+**Paso 5. Crea una instantánea** del volumen y **restaura** a partir de ella. La instantánea no se aplica sobre el volumen original, sino que a partir de ella se crea un volumen nuevo, que adjuntas y montas para comprobar que contiene los ficheros.
+
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=6440&end=6930" title="Paso 5, instantánea y volumen nuevo — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
 
 La instantánea sirve para recuperar un punto en el tiempo si borras datos o para clonar el volumen. No sustituye un plan de copias de seguridad completo de la aplicación, pero en Foundations es la pieza que debes saber explicar.
 
@@ -491,6 +507,8 @@ Ten en cuenta que Glacier es un conjunto de clases de archivo de S3, no un disco
 
 Vídeo: Profe Santos Cloud (YouTube). Muestra cómo se crea un *bucket*, se suben los ficheros de una web y se publica en tres pasos: activar el alojamiento de sitios web estáticos, desbloquear el acceso público y añadir una política de *bucket* que permite leer los objetos. Ten en cuenta que abrir el *bucket* solo es aceptable para practicar, como se explica en el apartado [Web estática en S3](#web-estatica-en-s3).
 
+**Para el lab de EBS.** Los fragmentos de la clase grabada [AWS Storage EBS](https://www.youtube.com/watch?v=PoHK1iBaVHI) (Profe Santos Cloud) están debajo de cada paso, en el apartado [El lab del Módulo 7](#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs).
+
 **Extra (opcional).** [S3 Static Web](https://www.youtube.com/watch?v=GMsD5XIfRLc) (~8 min), que muestra el alojamiento estático mínimo. Vídeo: Profe Santos Cloud (YouTube).
 
 **Extra.** [S3 WebEstatica](https://www.youtube.com/watch?v=HTmkUgp3XdY) (~20 min). Vídeo: Salva Serrano Pérez (YouTube). Además de publicar la web estática, activa el versionado, crea reglas de ciclo de vida para las versiones antiguas y configura la réplica del *bucket* en otra región.
@@ -506,6 +524,8 @@ Vídeo: Profe Santos Cloud (YouTube). Muestra cómo se crea un *bucket*, se sube
 * :simple-neutralinojs: **PR501**. (RA4 // a, c // **PR 0–10**). Completas el lab Academy del Módulo 7 (**Ejercicio de laboratorio 4 — Trabajo con EBS**) y explicas en el `.md` la diferencia entre el almacenamiento de **bloques**, que es lo que has montado, y el de **objetos**, que es donde irían las fotos de la API en un buen diseño.
 
   **Tareas:** crea el volumen en la misma AZ que la instancia, adjúntalo, dale formato y móntalo; después crea y restaura una instantánea según el enunciado. En el desarrollo, explica la diferencia entre objeto y bloque y por qué las fotos de los usuarios no deberían vivir solo en ese volumen si mañana hay dos EC2. Al terminar, elimina los recursos del lab.
+
+  **Vídeo de apoyo:** cada paso del lab tiene su fragmento de vídeo en el apartado [El lab del Módulo 7](#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs).
 
   **Entrega:** según [Cómo entregar las prácticas](../index.md#entrega), un fichero `PR501.md` (o un ZIP con `img/` si hay capturas).
 
