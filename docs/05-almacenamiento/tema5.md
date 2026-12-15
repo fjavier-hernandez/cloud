@@ -154,7 +154,9 @@ Una **web estática** es aquella cuyos ficheros (HTML, CSS, JavaScript e imágen
 1. Abre el *bucket* y entra en la pestaña **Propiedades** (*Properties*).
 2. En el apartado **Alojamiento de sitios web estáticos** (*Static website hosting*), pulsa **Editar** y elige **Habilitar**.
 3. Indica el **documento de índice**, normalmente `index.html`, y, si quieres, un documento de error para cuando el fichero pedido no exista.
-4. Guarda los cambios. Al final de la pestaña **Propiedades** aparece el **punto de enlace web** (*website endpoint*), la dirección propia de la región por la que se accede al sitio.
+4. Guarda los cambios. Al final de la pestaña **Propiedades** aparece el **[punto de enlace web](#punto-de-enlace-web)** (*website endpoint*) del *bucket*.
+
+El punto de enlace web es la **URL pública del sitio**: la dirección que escribes en el navegador para ver la web alojada en el *bucket*. AWS la forma con el nombre del *bucket* y la región, por ejemplo `http://fotos-daw.s3-website-us-east-1.amazonaws.com`. Al abrirla, S3 devuelve el documento de índice, y, si pides un fichero que no existe, el documento de error.
 
 <figure markdown="span">
 ![Consola de S3: Static website hosting activado y punto de enlace web del bucket](img/salvador/s3_21.png){ width="800" }
@@ -600,6 +602,9 @@ Función de S3 que conserva las versiones anteriores de un objeto cuando se sobr
 
 **URL prefirmada**{: #url-prefirmada}
 *Presigned URL*: enlace temporal y firmado que permite leer o escribir un objeto privado sin abrir el *bucket* al público.
+
+**punto de enlace web**{: #punto-de-enlace-web}
+*Website endpoint*: URL pública que S3 asigna a un *bucket* con el alojamiento de sitios web estáticos activado, formada con el nombre del *bucket* y la región, por ejemplo `http://fotos-daw.s3-website-us-east-1.amazonaws.com`. Solo sirve HTTP y exige que el *bucket* permita la lectura pública.
 
 **política de bucket**{: #politica-de-bucket}
 Documento JSON asociado al *bucket* que permite o deniega acciones sobre él; AWS lo evalúa junto con las políticas de IAM.
