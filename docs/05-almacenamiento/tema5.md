@@ -165,11 +165,11 @@ Una **web estática** es aquella cuyos ficheros (HTML, CSS, JavaScript e imágen
 
 Este patrón encaja con el *front-end* de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En una SPA, el navegador descarga una única página HTML junto con el JavaScript de la aplicación, y ese JavaScript cambia el contenido de la pantalla sin recargarla, pidiendo los datos a una API. Sin embargo, S3 solo entrega ficheros y no ejecuta código del servidor, lo que marca el límite de lo que puede alojar:
 
-| Parte de la aplicación | ¿La sirve S3? | Dónde va si no |
+| Parte de la aplicación | ¿Puede alojarse en S3? | Dónde se aloja |
 | --- | --- | --- |
-| *Front-end* de una SPA (HTML, CSS, JavaScript) | Sí, son ficheros estáticos. | No aplica |
-| API de la aplicación | No, necesita ejecutar código. | EC2, un contenedor o API Gateway con Lambda, como en el [Tema 4](../04-computo-serverless/tema4.md#ec2-lambda-y-contenedor-la-misma-api-tres-formas) |
-| Gestor de contenidos (CMS, *Content Management System*) como WordPress | No, genera cada página con PHP y MySQL. | Una EC2 con su base de datos |
+| *Front-end* de una SPA (HTML, CSS, JavaScript) | Sí, porque son ficheros estáticos. | En un *bucket* de S3 |
+| API de la aplicación | No, porque necesita ejecutar código en el servidor. | En EC2, un contenedor o API Gateway con Lambda, como en el [Tema 4](../04-computo-serverless/tema4.md#ec2-lambda-y-contenedor-la-misma-api-tres-formas) |
+| Gestor de contenidos (CMS, *Content Management System*) como WordPress | No, porque genera cada página con PHP a partir de una base de datos MySQL. | En una EC2, con la base de datos en la misma instancia o en RDS |
 
 ##### Para pruebas, el punto de enlace; en un proyecto real, CloudFront
 
