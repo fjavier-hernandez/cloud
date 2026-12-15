@@ -145,12 +145,20 @@ Elegir la clase manualmente, objeto por objeto, no es práctico, y para eso exis
 <figcaption>Regla de ciclo de vida: el objeto se enfría por etapas y, al final, se elimina.</figcaption>
 </figure>
 
-Por último, un *bucket* puede servir directamente una **web estática** (HTML, CSS y JavaScript), el patrón adecuado para el front de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En ese caso S3 entrega los ficheros, pero no ejecuta código del servidor: la API sigue en otro sitio, ya sea EC2, un contenedor o API Gateway con Lambda. Tampoco sustituye a un gestor de contenidos (CMS, *Content Management System*) como WordPress, que necesita PHP y una base de datos. Además, para que el punto de enlace web funcione el *bucket* tiene que permitir la lectura pública, por lo que en un proyecto real es preferible servir el front con CloudFront y mantener el *bucket* privado.
+#### Web estática en S3
+
+Una **web estática** es aquella cuyos ficheros (HTML, CSS, JavaScript e imágenes) llegan al navegador tal como están guardados, sin que el servidor genere nada en cada petición. Como S3 ya guarda y entrega ficheros, basta con activar en el *bucket* la opción de alojamiento de web estática para que lo sirva como un sitio web. Al activarla, S3 asigna al *bucket* un **punto de enlace web** (*website endpoint*), una dirección propia de la región que devuelve la página de inicio (`index.html`) y una página de error cuando el fichero pedido no existe.
 
 <figure markdown="span">
 ![Consola de S3: Static website hosting activado y punto de enlace web del bucket](img/salvador/s3_21.png){ width="800" }
 <figcaption>Alojamiento de web estática activado: el <em>bucket</em> obtiene un punto de enlace web propio de la región.</figcaption>
 </figure>
+
+Este patrón encaja con el *front-end* de una SPA (*Single Page Application*, aplicación de una sola página) hecha con React o Vue. En una SPA, el navegador descarga una única página HTML junto con el JavaScript de la aplicación, y ese JavaScript cambia el contenido de la pantalla sin recargarla, pidiendo los datos a una API. Todos los ficheros del *front-end* son estáticos, de modo que S3 puede servirlos sin necesidad de un servidor web en EC2.
+
+Sin embargo, S3 solo entrega ficheros y no ejecuta código del servidor. Por eso la API de la SPA tiene que estar en otro servicio, ya sea EC2, un contenedor o API Gateway con Lambda, como se vio en el [Tema 4](../04-computo-serverless/tema4.md#ec2-lambda-y-contenedor-la-misma-api-tres-formas). Por la misma razón, S3 no puede alojar un gestor de contenidos (CMS, *Content Management System*) como WordPress, porque WordPress genera cada página con PHP a partir de los datos de una base de datos MySQL.
+
+Por último, el punto de enlace web tiene dos limitaciones que lo dejan para pruebas y prácticas. La primera es que exige que el *bucket* permita la lectura pública, lo que obliga a desactivar el bloqueo de acceso público que se explica más abajo, en la [seguridad de S3](#seguridad-en-s3-enlace-con-el-tema-2). La segunda es que solo sirve HTTP, sin HTTPS. En un proyecto real, el *front-end* se sirve con [CloudFront](../03-redes-entrega-contenido/tema3.md#cloudfront), que ofrece HTTPS y caché, y el *bucket* se mantiene privado, de modo que solo CloudFront puede leer sus objetos.
 
 #### Versionado y borrados
 
