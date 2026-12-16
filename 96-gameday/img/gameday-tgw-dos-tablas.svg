@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="470" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Transit Gateway con dos tablas y salida centralizada</title>
+<desc id="d">Producción y no producción envían 0.0.0.0/0 al Transit Gateway; la tabla de spokes lo manda a servicios compartidos, donde la NAT de cada zona sale por el Internet Gateway</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#232F3E"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D13212"/></marker></defs>
+<rect width="800" height="470" fill="#F7F9FC"/>
+<text x="400" y="24" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#232F3E">Transit Gateway: dos tablas y salida a Internet centralizada</text>
+<rect x="20" y="50" width="170" height="70" rx="5" fill="#fff" stroke="#ED7100" stroke-width="2"/>
+<text x="105.0" y="69" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ED7100">VPC Producción</text>
+<text x="105.0" y="86" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">0.0.0.0/0 y 10.0.0.0/8</text>
+<text x="105.0" y="102" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">→ Transit Gateway</text>
+<rect x="20" y="150" width="170" height="70" rx="5" fill="#fff" stroke="#ED7100" stroke-width="2"/>
+<text x="105.0" y="169" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ED7100">VPC No producción</text>
+<text x="105.0" y="186" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">0.0.0.0/0 y 10.0.0.0/8</text>
+<text x="105.0" y="202" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">→ Transit Gateway</text>
+<rect x="270" y="50" width="250" height="170" rx="5" fill="#fff" stroke="#2E73B8" stroke-width="2"/>
+<text x="395.0" y="69" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2E73B8">Transit Gateway</text>
+<rect x="282" y="76" width="226" height="66" rx="5" fill="#EEF4FB" stroke="#2E73B8" stroke-width="2"/>
+<text x="395.0" y="95" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#2E73B8">tabla spokes</text>
+<text x="395.0" y="112" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">asocia: att-prod, att-nonprod</text>
+<text x="395.0" y="126" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">0.0.0.0/0 → att-shared (estática)</text>
+<text x="395.0" y="140" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">propaga: prod, nonprod, shared</text>
+<rect x="282" y="150" width="226" height="62" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="395.0" y="169" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#7AA116">tabla shared</text>
+<text x="395.0" y="186" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">asocia: solo att-shared</text>
+<text x="395.0" y="200" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">propaga: prod y nonprod</text>
+<text x="395.0" y="214" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">SIN 0.0.0.0/0</text>
+<line x1="190" y1="85" x2="270" y2="100" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<line x1="190" y1="185" x2="270" y2="170" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<rect x="590" y="50" width="200" height="250" rx="5" fill="#fff" stroke="#7AA116" stroke-width="2"/>
+<text x="690.0" y="69" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#7AA116">VPC Servicios compartidos</text>
+<rect x="600" y="80" width="180" height="48" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="690.0" y="99" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#7AA116">Subred TGW</text>
+<text x="690.0" y="116" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">ruta 0.0.0.0/0 → NAT</text>
+<text x="690.0" y="130" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">de su zona (1a / 1b)</text>
+<rect x="600" y="138" width="180" height="64" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="690.0" y="157" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#7AA116">Subred pública</text>
+<text x="690.0" y="174" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">NAT por zona</text>
+<text x="690.0" y="188" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">10.0.0.0/8 → Transit Gateway</text>
+<text x="690.0" y="202" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">0.0.0.0/0 → IGW</text>
+<rect x="600" y="212" width="180" height="34" rx="5" fill="#F3F8E8" stroke="#7AA116" stroke-width="2"/>
+<text x="690.0" y="231" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#7AA116">Privadas 1 y 2</text>
+<text x="690.0" y="248" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#232F3E">0.0.0.0/0 → NAT</text>
+<line x1="520" y1="135" x2="590" y2="110" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<text x="555" y="160" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F6B7A">att-shared</text>
+<text x="680" y="326" text-anchor="end" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#232F3E">Internet Gateway</text>
+<line x1="690" y1="300" x2="690" y2="350" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<rect x="575" y="350" width="215" height="60" rx="5" fill="#fff" stroke="#232F3E" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="682.5" y="369" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#232F3E">Internet</text>
+<text x="682.5" y="386" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">salida de todas las VPC</text>
+<text x="20" y="300" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#D13212">Qué comprobar si producción no sale a Internet:</text>
+<text x="20" y="320" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">1. Public RT de servicios compartidos: 0.0.0.0/0 → IGW.</text>
+<text x="20" y="338" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">2. Una sola tabla del TGW crea un bucle: hacen falta dos.</text>
+<text x="20" y="356" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">3. Los attachments van en las subredes «TGW Subnet».</text>
+<text x="20" y="374" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">4. Tablas de las VPC: 0.0.0.0/0 y 10.0.0.0/8 → TGW.</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img" aria-labelledby="t d">
+<title id="t">Jerarquía de grupos de IPAM</title>
+<desc id="d">Grupo superior 10.0.0.0/8, regional 10.0.0.0/15, producción y no producción /19 y servicios compartidos /22 con sus máscaras de asignación</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#232F3E"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D13212"/></marker></defs>
+<rect width="800" height="330" fill="#F7F9FC"/>
+<text x="400" y="24" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#232F3E">IPAM: grupos (pools) anidados en el ámbito privado</text>
+<rect x="290" y="40" width="220" height="52" rx="5" fill="#fff" stroke="#7AA116" stroke-width="2"/>
+<text x="400.0" y="59" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#7AA116">Superior 10.0.0.0/8</text>
+<text x="400.0" y="76" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">sin locale</text>
+<rect x="290" y="120" width="220" height="52" rx="5" fill="#fff" stroke="#2E73B8" stroke-width="2"/>
+<text x="400.0" y="139" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2E73B8">Regional 10.0.0.0/15</text>
+<text x="400.0" y="156" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">locale us-east-1</text>
+<line x1="400" y1="92" x2="400" y2="120" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<rect x="30" y="215" width="230" height="98" rx="5" fill="#fff" stroke="#ED7100" stroke-width="2"/>
+<text x="145.0" y="234" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ED7100">Producción</text>
+<text x="145.0" y="251" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">10.0.0.0/19  (8 192 IP)</text>
+<text x="145.0" y="267" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">máscara mín. 23, pred. 24, máx. 25</text>
+<rect x="285" y="215" width="230" height="98" rx="5" fill="#fff" stroke="#ED7100" stroke-width="2"/>
+<text x="400.0" y="234" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ED7100">No producción</text>
+<text x="400.0" y="251" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">10.0.32.0/19  (8 192 IP)</text>
+<text x="400.0" y="267" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">máscara mín. 23, pred. 24, máx. 25</text>
+<rect x="540" y="215" width="230" height="98" rx="5" fill="#fff" stroke="#ED7100" stroke-width="2"/>
+<text x="655.0" y="234" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ED7100">Servicios compartidos</text>
+<text x="655.0" y="251" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">10.0.64.0/22  (1 024 IP)</text>
+<text x="655.0" y="267" text-anchor="middle" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#232F3E">máscara mín. 24, pred. 25, máx. 27</text>
+<polyline points="400,172 400,192 145,192 145,215" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="400,172 400,192 400,215" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="400,172 400,192 655,192 655,215" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#a)"/>
+<text x="20" y="128" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#D13212">Al entregar: el ID ipam-pool-… del Superior</text>
+<text x="20" y="148" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F6B7A">Provision CIDR: usa Netmask length,</text>
+<text x="20" y="164" text-anchor="start" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F6B7A">no escribas la dirección a mano.</text>
+</svg>

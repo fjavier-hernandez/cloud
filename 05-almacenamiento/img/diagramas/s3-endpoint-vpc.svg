@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Acceso a S3 desde una subred privada: por el NAT Gateway o por un punto de enlace de VPC de tipo gateway</title>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#232F3E"/></marker></defs>
+<rect width="800" height="360" fill="#F7F9FC"/>
+<text x="400" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#232F3E">Cómo llega a S3 una EC2 de una subred privada</text>
+<rect x="20" y="45" width="520" height="270" rx="6" fill="#FFFFFF" stroke="#248814" stroke-width="1.5"/>
+<text x="34" y="64" font-size="13" font-weight="600" fill="#248814">VPC (región)</text>
+<rect x="40" y="75" width="480" height="70" rx="6" fill="#E9F3E6" stroke="#7AA116"/>
+<text x="54" y="93" font-size="12" font-weight="600" fill="#3F6B0A">Subred pública</text>
+<rect x="260" y="95" width="160" height="40" rx="6" fill="#FFFFFF" stroke="#8C4FFF"/>
+<text x="340" y="120" text-anchor="middle" font-size="12" font-weight="600" fill="#232F3E">NAT Gateway</text>
+<rect x="40" y="160" width="480" height="140" rx="6" fill="#E6F2F8" stroke="#147EBA"/>
+<text x="54" y="178" font-size="12" font-weight="600" fill="#0F5A85">Subred privada</text>
+<rect x="60" y="195" width="150" height="50" rx="6" fill="#FFFFFF" stroke="#ED7100"/>
+<text x="135" y="225" text-anchor="middle" font-size="13" font-weight="600" fill="#232F3E">EC2 con la API</text>
+<rect x="250" y="195" width="250" height="80" rx="6" fill="#FFFFFF" stroke="#545B64"/>
+<text x="375" y="215" text-anchor="middle" font-size="12" font-weight="600" fill="#232F3E">Tabla de rutas de la subred</text>
+<text x="375" y="236" text-anchor="middle" font-size="11" fill="#232F3E">0.0.0.0/0 → NAT Gateway</text>
+<text x="375" y="254" text-anchor="middle" font-size="11" fill="#248814">lista de prefijos de S3 → endpoint</text>
+<rect x="490" y="290" width="110" height="44" rx="6" fill="#F3E8FF" stroke="#8C4FFF"/>
+<text x="545" y="309" text-anchor="middle" font-size="11" font-weight="600" fill="#232F3E">Endpoint de VPC</text>
+<text x="545" y="325" text-anchor="middle" font-size="11" fill="#232F3E">tipo gateway</text>
+<rect x="630" y="160" width="150" height="60" rx="6" fill="#E9F3E6" stroke="#7AA116"/>
+<text x="705" y="186" text-anchor="middle" font-size="13" font-weight="600" fill="#232F3E">Amazon S3</text>
+<text x="705" y="204" text-anchor="middle" font-size="11" fill="#232F3E">servicio regional</text>
+<rect x="630" y="70" width="150" height="40" rx="18" fill="#FFFFFF" stroke="#232F3E"/>
+<text x="705" y="95" text-anchor="middle" font-size="12" fill="#232F3E">Internet</text>
+<g stroke="#232F3E" stroke-width="1.5" fill="none" marker-end="url(#f)">
+<polyline points="135,195 135,150 258,118" stroke-dasharray="5 4"/>
+<line x1="420" y1="110" x2="628" y2="92" stroke-dasharray="5 4"/>
+<line x1="705" y1="110" x2="705" y2="158" stroke-dasharray="5 4"/>
+<polyline points="135,245 135,312 488,312" stroke="#248814"/>
+<line x1="600" y1="305" x2="690" y2="222" stroke="#248814"/>
+</g>
+<text x="225" y="330" font-size="11" fill="#248814">Con endpoint: por la red de AWS, sin NAT</text>
+<text x="560" y="42" font-size="11" fill="#545B64">Sin endpoint: sale por el NAT</text>
+<text x="400" y="352" text-anchor="middle" font-size="11" fill="#545B64">Línea continua: camino con punto de enlace (gratuito). Línea discontinua: camino por el NAT, que cobra por cada GB procesado.</text>
+</svg>

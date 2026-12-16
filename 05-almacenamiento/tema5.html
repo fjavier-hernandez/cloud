@@ -1,0 +1,2689 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="S3, EBS, EFS, FSx, clases de almacenamiento y movimiento de datos (Foundations Módulo 7).">
+      
+      
+      
+        <link rel="canonical" href="https://fjavier-hernandez.github.io/cloud/05-almacenamiento/tema5.html">
+      
+      
+        <link rel="prev" href="../04-computo-serverless/tema4.html">
+      
+      
+        <link rel="next" href="../06-bases-de-datos/tema6.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../img/cloud.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Tema 5 — Almacenamiento - Introducción a la Nube Pública</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Tema 5 — Almacenamiento - Introducción a la Nube Pública" />
+<meta property="og:description" content="S3, EBS, EFS, FSx, clases de almacenamiento y movimiento de datos (Foundations Módulo 7)." />
+<meta property="og:image" content="https://fjavier-hernandez.github.io/cloud/assets/images/social/05-almacenamiento/tema5.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://fjavier-hernandez.github.io/cloud/05-almacenamiento/tema5.html" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Tema 5 — Almacenamiento - Introducción a la Nube Pública" />
+<meta property="twitter:description" content="S3, EBS, EFS, FSx, clases de almacenamiento y movimiento de datos (Foundations Módulo 7)." />
+<meta property="twitter:image" content="https://fjavier-hernandez.github.io/cloud/assets/images/social/05-almacenamiento/tema5.png" />
+</head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="javi" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tema-5-almacenamiento" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../index.html" title="Introducción a la Nube Pública" class="md-header__button md-logo" aria-label="Introducción a la Nube Pública" data-md-component="logo">
+      
+  <img src="../img/cloud.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Introducción a la Nube Pública
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tema 5 — Almacenamiento
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="javi" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo noche"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo noche" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo día"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo día" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="Introducción a la Nube Pública" class="md-nav__button md-logo" aria-label="Introducción a la Nube Pública" data-md-component="logo">
+      
+  <img src="../img/cloud.svg" alt="logo">
+
+    </a>
+    Introducción a la Nube Pública
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-acceso/acceso.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calendario.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendario
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-fundamentos-nube-aws/tema1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Fundamentos de la nube AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-seguridad-iam/tema2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Seguridad, IAM y responsabilidad compartida
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-redes-entrega-contenido/tema3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Redes, VPC y entrega de contenido
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-computo-serverless/tema4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Cómputo: EC2, Lambda y contenedores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Almacenamiento
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="tema5.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Almacenamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#propuesta-didactica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Propuesta didáctica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Propuesta didáctica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#criterios-de-evaluacion-ra4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Criterios de evaluación (RA4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contenidos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contenidos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#programacion-de-aula-orientativa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programación de aula (orientativa)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuestionario-inicial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuestionario inicial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bloque-foundations-modulo-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bloque Foundations (Módulo 7)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bloque Foundations (Módulo 7)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#amazon-s3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon S3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Amazon S3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clases-de-almacenamiento-y-ciclo-de-vida" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clases de almacenamiento y ciclo de vida
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-estatica-en-s3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web estática en S3
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#versionado-y-borrados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versionado y borrados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seguridad-en-s3-enlace-con-el-tema-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seguridad en S3 (enlace con el Tema 2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#amazon-ebs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon EBS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Amazon EBS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#caracteristicas-de-un-volumen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Características de un volumen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tipos-de-volumen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tipos de volumen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instantaneas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instantáneas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ebs-frente-a-instance-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EBS frente a instance store
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#efs-fsx-y-movimiento-de-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EFS, FSx y movimiento de datos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EFS, FSx y movimiento de datos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#amazon-efs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon EFS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#amazon-fsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon FSx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#migracion-y-entornos-hibridos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migración y entornos híbridos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relacion-con-otros-temas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relación con otros temas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El lab del Módulo 7: Ejercicio de laboratorio 4 — Trabajo con EBS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bloque-ampliacion-practitioner-clf-c02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bloque Ampliación Practitioner (CLF-C02)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#videotutorial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Videotutorial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actividad-practica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Actividad / práctica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Actividad / práctica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pr501-objetos-y-bloques" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR501 — Objetos y bloques
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#autocheck-del-tema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Autocheck del tema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#glosario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glosario
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-bases-de-datos/tema6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Bases de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-arquitectura-well-architected/tema7.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Arquitectura Well-Architected
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-escalado-monitoreo-cierre/tema8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Escalado, monitorización y cierre CLF-C02
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preparación de exámenes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Preparación de exámenes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../95-preparacion-examenes/practica-orientativa-1ev.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Práctica orientativa: examen de la 1.ª evaluación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../99-certificacion/certificacion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../90-soluciones/soluciones.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Soluciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS GameDay
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AWS GameDay
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../96-gameday/preparacion-final.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preparación para la final
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--new" title="Recién añadido">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../96-gameday/chuleta.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chuleta
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--new" title="Recién añadido">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#propuesta-didactica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Propuesta didáctica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Propuesta didáctica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#criterios-de-evaluacion-ra4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Criterios de evaluación (RA4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contenidos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contenidos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#programacion-de-aula-orientativa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programación de aula (orientativa)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuestionario-inicial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuestionario inicial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bloque-foundations-modulo-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bloque Foundations (Módulo 7)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bloque Foundations (Módulo 7)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#amazon-s3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon S3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Amazon S3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clases-de-almacenamiento-y-ciclo-de-vida" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clases de almacenamiento y ciclo de vida
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-estatica-en-s3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web estática en S3
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#versionado-y-borrados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versionado y borrados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seguridad-en-s3-enlace-con-el-tema-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seguridad en S3 (enlace con el Tema 2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#amazon-ebs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon EBS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Amazon EBS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#caracteristicas-de-un-volumen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Características de un volumen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tipos-de-volumen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tipos de volumen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instantaneas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instantáneas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ebs-frente-a-instance-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EBS frente a instance store
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#efs-fsx-y-movimiento-de-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EFS, FSx y movimiento de datos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EFS, FSx y movimiento de datos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#amazon-efs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon EFS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#amazon-fsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amazon FSx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#migracion-y-entornos-hibridos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migración y entornos híbridos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relacion-con-otros-temas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relación con otros temas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El lab del Módulo 7: Ejercicio de laboratorio 4 — Trabajo con EBS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bloque-ampliacion-practitioner-clf-c02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bloque Ampliación Practitioner (CLF-C02)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#videotutorial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Videotutorial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actividad-practica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Actividad / práctica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Actividad / práctica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pr501-objetos-y-bloques" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR501 — Objetos y bloques
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#autocheck-del-tema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Autocheck del tema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#glosario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glosario
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="tema-5-almacenamiento">Tema 5. Almacenamiento<a class="headerlink" href="#tema-5-almacenamiento" title="Permanent link">&para;</a></h1>
+<p>En el Tema 4 decidiste dónde se ejecuta la API de tu proyecto; en este tema decides <strong>dónde viven sus datos</strong>. Una aplicación web maneja cinco tipos de datos con necesidades distintas: el sistema operativo (SO) y el código de la máquina virtual, los ficheros que suben los usuarios, el front estático, los registros (<em>logs</em>) y las copias de seguridad de la base de datos. Para todo ello AWS no ofrece un único «disco en la nube», sino tres formas de almacenar que se comportan de manera diferente: el <strong>bloque</strong>, que el SO ve como un disco; el <strong>archivo</strong>, una carpeta de red que comparten varias máquinas; y el <strong>objeto</strong>, un fichero completo al que se llega por HTTP (<em>Hypertext Transfer Protocol</em>, protocolo de transferencia de hipertexto).</p>
+<p>Elegir bien entre ellas evita el error más frecuente en los proyectos de DAW: guardar las fotos de los usuarios en la carpeta <code>uploads/</code> de la propia instancia <a href="../04-computo-serverless/tema4.html#ec2">EC2</a> y descubrir, al añadir una segunda instancia o al terminar la primera, que las fotos ya no están. Por eso a lo largo del tema verás tres servicios principales, <a href="#s3">S3</a> (<em>Simple Storage Service</em>, servicio simple de almacenamiento) para objetos, <a href="#ebs">EBS</a> (<em>Elastic Block Store</em>, almacenamiento de bloques elástico) para bloques y <a href="#efs">EFS</a> (<em>Elastic File System</em>, sistema de ficheros elástico) para archivos. Este tema corresponde al <strong>Módulo 7</strong> de <em>AWS Academy Cloud Foundations</em>, y los términos clave están en el <a href="#glosario">glosario</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Al empezar</p>
+<p>Empieza por el <a href="#cuestionario-inicial">cuestionario inicial</a>. En el Tema 4 viste que el disco de una EC2 es un volumen EBS que puede borrarse al terminar la instancia; aquí aprendes qué datos van en ese disco, cuáles van en S3 y qué ocurre con los datos cuando la instancia desaparece.</p>
+</div>
+<h2 id="propuesta-didactica">Propuesta didáctica<a class="headerlink" href="#propuesta-didactica" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>RA4.</strong> <em>Gestiona servicios de almacenamiento y bases de datos en la nube, seleccionando tecnologías adecuadas para casos específicos, y diseña arquitecturas escalables y resilientes utilizando herramientas de monitoreo y optimización para mejorar el rendimiento.</em></p>
+</blockquote>
+<h3 id="criterios-de-evaluacion-ra4">Criterios de evaluación (RA4)<a class="headerlink" href="#criterios-de-evaluacion-ra4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>a)</strong> Se ha realizado la diferenciación entre tecnologías de almacenamiento en la nube.</li>
+<li><strong>c)</strong> Se ha trabajado en la resolución de problemas prácticos sobre almacenamiento y bases de datos.</li>
+</ul>
+<p>Las bases de datos, que también forman parte del RA4, se desarrollan en el <a href="../06-bases-de-datos/tema6.html">Tema 6</a>. En este tema te centras en el almacenamiento de ficheros y discos, que es la base sobre la que después se apoyan esas bases de datos gestionadas.</p>
+<h3 id="contenidos">Contenidos<a class="headerlink" href="#contenidos" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Almacenamiento de objetos (<a href="#s3">S3</a>), de bloques (<a href="#ebs">EBS</a>) y de archivos (<a href="#efs">EFS</a> y <a href="#fsx">FSx</a>).</li>
+<li>Clases de almacenamiento de S3, ciclo de vida, versionado y <em>Block Public Access</em>.</li>
+<li>Instantáneas, <em>instance store</em>, copias de seguridad y movimiento de datos hacia AWS (Storage Gateway, DataSync y Snow Family).</li>
+</ul>
+<h3 id="programacion-de-aula-orientativa">Programación de aula (orientativa)<a class="headerlink" href="#programacion-de-aula-orientativa" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Quincena</th>
+<th>En tutoría</th>
+<th>Trabajo autónomo / evidencias</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q7</strong></td>
+<td>S3 frente a EBS y EFS; ciclo de vida</td>
+<td><strong>PR501</strong>; Autocheck del tema</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><a id="cuestionario-inicial"></a></p>
+<h2 id="cuestionario-inicial">Cuestionario inicial<a class="headerlink" href="#cuestionario-inicial" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Responde con lo que sepas</p>
+<ol>
+<li>¿<strong>S3</strong> es el disco del sistema operativo de una EC2 o un almacén de <strong>objetos</strong> al que se accede por API (<em>Application Programming Interface</em>, interfaz de programación de aplicaciones) o por HTTP?</li>
+<li>¿Cuándo usarías un volumen <strong>EBS</strong> en lugar de subir los ficheros a un <em>bucket</em> (cubo) de S3?</li>
+<li>Dos EC2 en <strong>zonas de disponibilidad</strong> (AZ, <em>Availability Zone</em>) distintas necesitan montar la <strong>misma carpeta</strong>: ¿EBS o <strong>EFS</strong>?</li>
+<li>Si terminas la instancia, ¿qué ocurre con los datos que solo estaban en el disco raíz y de los que no hiciste ninguna instantánea?</li>
+<li>¿Por qué la <strong>transferencia de datos de salida</strong> (lo que AWS llama <em>egress</em>) puede disparar la factura aunque el almacenamiento parezca barato?</li>
+</ol>
+</div>
+<p>Este cuestionario es solo para ti: te ayuda a ver qué dominas ya y qué te falta antes o mientras lees el tema. No se entrega en Aules; respóndelo con lo que sepas y, cuando quieras contrastar, abre el bloque <strong>Soluciones (autoevaluación)</strong> debajo o el índice en <a href="../90-soluciones/soluciones.html">Soluciones</a>.</p>
+<details>
+<summary>Soluciones (autoevaluación)</summary>
+<ol>
+<li>
+<p>S3 es un <strong>almacén de objetos</strong>: la aplicación guarda y descarga ficheros completos mediante la API o una URL, pero el SO de la EC2 no lo ve como un disco. El disco del sistema de una EC2 es un volumen <strong>EBS</strong>.</p>
+</li>
+<li>
+<p>Usas <strong>EBS</strong> cuando el sistema operativo (SO) o un programa necesitan un disco montado en esa máquina virtual, como el disco del sistema o datos que solo usa esa instancia. Los ficheros que suben los usuarios y que deben verse desde cualquier instancia van mejor en un <em>bucket</em>.</p>
+</li>
+<li>
+<p><strong>EFS</strong>, porque es una carpeta de red que pueden montar a la vez varias instancias, incluso en AZ distintas de la región. Un volumen EBS, en cambio, se adjunta a una instancia de su misma AZ.</p>
+</li>
+<li>
+<p>El volumen raíz trae activado por defecto <em>DeleteOnTermination</em>, así que se borra con la instancia y los datos <strong>se pierden</strong> si no hay una instantánea o una AMI (<em>Amazon Machine Image</em>, imagen de máquina de Amazon) que los conserve.</p>
+</li>
+<li>
+<p>Porque AWS cobra el tráfico que sale hacia internet. Un <em>bucket</em> que sirve cientos de gigabytes al mes directamente a los usuarios puede costar más en transferencia que en almacenamiento. Poner delante una CDN (<em>Content Delivery Network</em>, red de distribución de contenidos) como CloudFront reduce ese coste, porque la transferencia de S3 a CloudFront no se cobra y CloudFront incluye en su capa gratuita 1 TB de salida al mes.</p>
+</li>
+</ol>
+</details>
+<hr />
+<h2 id="bloque-foundations-modulo-7">Bloque Foundations (Módulo 7)<a class="headerlink" href="#bloque-foundations-modulo-7" title="Permanent link">&para;</a></h2>
+<p>Antes de estudiar los servicios uno a uno, conviene fijar la idea que los ordena todos: <strong>cómo accede la aplicación a los datos</strong>. Piensa otra vez en la API de tu proyecto. En primer lugar, necesita un disco donde vivan el SO, Node o PHP y el propio código; el SO ve ese disco como un dispositivo, igual que el SSD de tu portátil, y eso es <a href="#almacenamiento-de-bloques">almacenamiento de bloques</a>. En segundo lugar, guarda las fotos de perfil y los PDF que suben los usuarios, que la aplicación escribe y lee como ficheros completos a través de una API; eso es <a href="#almacenamiento-de-objetos">almacenamiento de objetos</a>.</p>
+<p>Por último, cuando varias instancias necesitan trabajar a la vez sobre la misma carpeta, igual que los equipos de una oficina comparten una carpeta del servidor de la red local, se usa <a href="#almacenamiento-de-archivos">almacenamiento de archivos</a>. Cada una de estas tres necesidades apunta a un servicio distinto, y la tabla siguiente las compara.</p>
+<table>
+<thead>
+<tr>
+<th>Estilo</th>
+<th>Unidad</th>
+<th>Servicio</th>
+<th>Cómo se accede</th>
+<th>¿Se comparte entre instancias?</th>
+<th>Ámbito</th>
+<th>Caso del proyecto de DAW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Objeto</strong></td>
+<td>Objeto con sus metadatos</td>
+<td><strong>S3</strong></td>
+<td>API, SDK o URL por HTTP; no se monta como disco</td>
+<td>Sí, todas las instancias usan el mismo <em>bucket</em></td>
+<td>Región</td>
+<td>Fotos de usuario, front estático, copias exportadas de la base de datos</td>
+</tr>
+<tr>
+<td><strong>Bloque</strong></td>
+<td>Volumen</td>
+<td><strong>EBS</strong></td>
+<td>Disco montado en el SO de <strong>una</strong> EC2</td>
+<td>No, una instancia de la misma AZ</td>
+<td>Una AZ</td>
+<td>Disco del sistema, datos locales de esa máquina virtual</td>
+</tr>
+<tr>
+<td><strong>Archivo</strong></td>
+<td>Ficheros en una carpeta de red (NFS o SMB)</td>
+<td><strong>EFS</strong>, <strong>FSx</strong></td>
+<td>Carpeta de red montada</td>
+<td>Sí, varias EC2 a la vez</td>
+<td>Región (varias AZ)</td>
+<td>Carpeta <code>uploads/</code> compartida si la aplicación no puede usar S3</td>
+</tr>
+</tbody>
+</table>
+<p>La tabla resume las diferencias, pero el criterio que decide es si el dato pertenece a <strong>una máquina</strong> o a <strong>la aplicación</strong>. El disco del sistema pertenece a una instancia concreta y puede desaparecer con ella; las fotos de los usuarios, en cambio, pertenecen a la aplicación y tienen que sobrevivir aunque cambies, multipliques o borres las instancias. Por eso el disco del sistema va en EBS y los ficheros de los usuarios, en S3, mientras que EFS se reserva para los programas que requieren una carpeta compartida montada en el sistema de ficheros.</p>
+<figure>
+<img alt="Almacenamiento: S3 (objeto), EBS (bloque) y EFS (archivo)" src="../img/diagramas/almacenamiento-opciones.svg" width="800" />
+
+<figcaption>Tres estilos de acceso: API de objetos, disco de la máquina virtual o carpeta de red compartida.</figcaption>
+</figure>
+<p><strong>Ejemplo del proyecto DAW.</strong> Imagina que guardas las fotos de perfil en <code>public/uploads</code> dentro de la EC2. Mientras hay una sola instancia todo funciona, pero en cuanto pones dos detrás del ALB (<em>Application Load Balancer</em>, balanceador de carga de aplicaciones) cada una tiene su propio disco: el usuario sube la foto a la instancia A y la petición siguiente llega a la B, que no la tiene. La solución es que el controlador suba el fichero a S3 con el SDK (<em>Software Development Kit</em>, kit de desarrollo de software) y que la base de datos guarde solo la clave del objeto. Este es el cambio que más falla en el proyecto intermodular, con la frase «en mi instancia sí se veía la foto».</p>
+<figure>
+<img alt="Dos EC2 detrás de un ALB: con las fotos en el disco de cada una, la foto subida a A no aparece en B; con las fotos en S3, ambas leen del mismo bucket" src="img/diagramas/uploads-ec2-frente-s3.svg" width="800" />
+
+<figcaption>Las fotos de los usuarios pertenecen a la aplicación, no a una instancia: por eso van a S3.</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Examen <strong>CLF</strong> (<em>AWS Certified Cloud Practitioner</em>, CLF-C02)</th>
+<th>Clase DAW / empresa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hay que distinguir almacenamiento de objetos, de bloques y de archivos.</td>
+<td>En el proyecto decides dónde van las fotos, el disco de la máquina virtual y una carpeta compartida.</td>
+</tr>
+<tr>
+<td>S3 no es el disco del sistema operativo.</td>
+<td>No montes S3 como si fuera el directorio de datos de MySQL (<code>/var/lib/mysql</code>).</td>
+</tr>
+<tr>
+<td>Un volumen EBS vive en una AZ; EFS sirve a varias EC2 de la región.</td>
+<td>Piensa en el <strong>ASG</strong> (<em>Auto Scaling group</em>, grupo de autoescalado) antes de dejar una carpeta solo en el disco local.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="amazon-s3">Amazon S3<a class="headerlink" href="#amazon-s3" title="Permanent link">&para;</a></h3>
+<p><strong><a href="#s3">Amazon S3</a></strong> es el servicio de almacenamiento de objetos de AWS. Un <strong><a href="#objeto">objeto</a></strong> es un fichero completo, como una foto, un PDF o un ZIP, junto con sus metadatos (tipo de contenido, fecha o etiquetas), y se identifica con una <strong><a href="#clave-s3">clave</a></strong> (<em>key</em>), un nombre del estilo <code>uploads/user-42/avatar.jpg</code> que parece una ruta aunque no haya carpetas reales. Los objetos se guardan dentro de un <strong><a href="#bucket">bucket</a></strong> (cubo), que se crea en una región concreta y cuyo nombre es único en todo AWS. Además, el <em>bucket</em> no tiene un tamaño que debas reservar: crece con lo que guardas y pagas por lo que ocupa.</p>
+<p>La diferencia con un disco está en cómo se accede a los datos. A S3 no le pides «abre el fichero y escribe en la línea 20», sino que guardas o descargas el objeto completo mediante peticiones HTTP (<code>PUT</code>, <code>GET</code> o <code>DELETE</code>), a través del SDK de tu lenguaje de programación o de una URL. Por eso S3 no se monta como la unidad <code>C:</code> ni como un <code>/mnt</code> de Linux, ni ofrece los permisos y bloqueos de fichero que espera un programa de tipo Unix (POSIX, <em>Portable Operating System Interface</em>). Para Foundations la idea es clara: S3 es un servicio regional al que se habla por API, no el disco del SO.</p>
+<figure>
+<img alt="Cada objeto de un bucket tiene una URL; CloudFront lo sirve desde una ubicación perimetral a los usuarios" src="img/salvador/s3_18.png" width="640" />
+
+<figcaption>Cada objeto tiene su URL dentro del <em>bucket</em>; CloudFront puede servirlo desde una ubicación perimetral cercana al usuario.</figcaption>
+</figure>
+<p><strong>En la práctica.</strong> En un proyecto de DAW el flujo de subida es el siguiente: el formulario envía la foto en una petición <em>multipart/form-data</em>, el controlador la recibe y la sube con <code>PutObject</code>, y en la base de datos se guarda solo la clave o la URL. Si mañana hay dos instancias detrás del ALB, ambas hablan con el mismo <em>bucket</em> y no existen dos carpetas <code>uploads/</code> distintas. Del mismo modo, en S3 encajan el front estático (HTML, CSS y JavaScript), que puedes servir con <a href="../03-redes-entrega-contenido/tema3.html#cloudfront">CloudFront</a> como viste en el Tema 3, y los volcados (<em>dumps</em>) de la base de datos o los registros antiguos que ya no caben en el disco de la instancia.</p>
+<p>Según la documentación de AWS, S3 está diseñado para una <strong><a href="#durabilidad">durabilidad</a></strong> del 99,999999999 % (once nueves): los objetos se guardan de forma redundante en varios dispositivos y, salvo en las clases One Zone, en un mínimo de tres AZ de la región, de modo que perder uno es extremadamente improbable. Ahora bien, la durabilidad no debe confundirse con la <strong>disponibilidad</strong>, que es la posibilidad de leer el objeto en el momento en que lo pides. Como verás a continuación, las clases de archivo como Glacier mantienen la promesa de no perder el objeto, pero cambian cuánto cuesta y cuánto tarda recuperarlo.</p>
+<p>Además, S3 ofrece <strong>consistencia fuerte de lectura tras escritura</strong>: en cuanto un <code>PutObject</code> responde que ha ido bien, cualquier lectura posterior de ese objeto devuelve ya la versión nueva, y lo mismo ocurre al sobrescribirlo o al borrarlo. En clase no hace falta, por tanto, «esperar unos segundos» a que el objeto se propague antes de comprobar que la subida ha funcionado.</p>
+<figure>
+<img alt="Secuencia en el tiempo: PutObject de avatar.jpg, respuesta 200 OK y GetObject que devuelve ya la versión nueva" src="img/diagramas/s3-consistencia.svg" width="800" />
+
+<figcaption>Consistencia fuerte: tras la confirmación de la escritura, la lectura devuelve el dato nuevo.</figcaption>
+</figure>
+<h4 id="clases-de-almacenamiento-y-ciclo-de-vida">Clases de almacenamiento y ciclo de vida<a class="headerlink" href="#clases-de-almacenamiento-y-ciclo-de-vida" title="Permanent link">&para;</a></h4>
+<p>No todos los objetos se leen igual: la foto de perfil se abre cada vez que alguien entra en la aplicación, mientras que la copia de seguridad del curso pasado solo se abre si hay que restaurar la base de datos. Por eso S3 ofrece varias <strong><a href="#clase-de-almacenamiento">clases de almacenamiento</a></strong>, que se diferencian en tres aspectos: el precio por gigabyte guardado cada mes, el precio por gigabyte leído y el tiempo que tarda en devolverse el objeto. En AWS se llama «calientes» a las clases pensadas para datos que se leen con frecuencia y «frías» a las pensadas para datos que se leen menos de una vez al mes. Una clase caliente cobra más por guardar y no cobra por leer; una clase fría cobra menos por guardar, pero cobra cada lectura y, en las clases de archivo, tarda de minutos a horas en devolver el objeto.</p>
+<p>No hace falta memorizar los céntimos; lo importante es entender ese equilibrio y elegir la clase según la frecuencia con que se lee el objeto. A continuación se describen las clases que aparecen en Foundations y en el CLF-C02.</p>
+<ul>
+<li><strong><a href="#s3-standard">S3 Standard</a></strong> es la clase por defecto, pensada para datos de acceso frecuente, como las fotos que muestra la aplicación o el front que se abre cada día. No cobra por recuperar los datos.</li>
+<li><strong><a href="#s3-standard-ia">S3 Standard-IA</a></strong> (<em>Infrequent Access</em>, acceso poco frecuente) guarda más barato los objetos que se conservan durante meses y se leen menos de una vez al mes, pero cobra cada recuperación; por eso no conviene para un objeto que se lee a diario.</li>
+<li><strong><a href="#s3-one-zone-ia">S3 One Zone-IA</a></strong> es parecida, pero guarda los datos en una sola AZ. Es más barata y, a cambio, si esa zona falla los datos pueden perderse, así que solo encaja con datos que puedes volver a generar.</li>
+<li><strong><a href="#s3-intelligent-tiering">S3 Intelligent-Tiering</a></strong> mueve automáticamente cada objeto entre capas según cómo se use, y encaja cuando no sabes, o no quieres decidir manualmente, qué datos se quedarán fríos.</li>
+<li><strong><a href="#glacier">S3 Glacier</a></strong> agrupa las clases de archivo, pensadas para conservar datos durante años con el menor coste. Glacier Instant Retrieval permite leer en milisegundos, aunque cada lectura es cara; Glacier Flexible Retrieval tarda de minutos a horas, y Glacier Deep Archive, la más barata, puede tardar hasta 48 horas. Ninguna sirve para la foto que aparece en la página de inicio de sesión.</li>
+</ul>
+<figure>
+<img alt="Clases de almacenamiento de S3: Standard, Standard-IA, One Zone-IA, Glacier y Deep Archive, e Intelligent-Tiering" src="img/salvador/s3_17.png" width="720" />
+
+<figcaption>Clases de S3, de la más caliente (Standard) a las de archivo (Glacier y Deep Archive).</figcaption>
+</figure>
+<p>Elegir la clase manualmente, objeto por objeto, no es práctico, y para eso existe el <strong><a href="#ciclo-de-vida">ciclo de vida</a></strong> (<em>lifecycle</em>): un conjunto de reglas que, pasado un tiempo, cambian los objetos de clase o los eliminan. Por ejemplo, una regla puede pasar los vídeos de un curso a Standard-IA a los 30 días, a Glacier a los 60 y borrarlos al cabo de un año, de modo que el <em>bucket</em> se va «enfriando» solo. Sin reglas, en cambio, la costumbre de dejarlo todo en Standard «por si acaso» hace que el <em>bucket</em> de prácticas acumule coste mes tras mes.</p>
+<figure>
+<img alt="Regla de ciclo de vida: un vídeo pasa de S3 Estándar a Estándar-Acceso poco frecuente a los 30 días, a Glacier a los 60 y se elimina a los 365" src="img/salvador/s3_20.png" width="720" />
+
+<figcaption>Regla de ciclo de vida: el objeto se enfría por etapas y, al final, se elimina.</figcaption>
+</figure>
+<h4 id="web-estatica-en-s3">Web estática en S3<a class="headerlink" href="#web-estatica-en-s3" title="Permanent link">&para;</a></h4>
+<p>Una <strong>web estática</strong> es aquella cuyos ficheros (HTML, CSS, JavaScript e imágenes) llegan al navegador tal como están guardados, sin que el servidor genere nada en cada petición. Como S3 ya guarda y entrega ficheros, basta con activar en el <em>bucket</em> el alojamiento de sitios web estáticos para que lo sirva como un sitio web.</p>
+<h5 id="como-se-activa">Cómo se activa<a class="headerlink" href="#como-se-activa" title="Permanent link">&para;</a></h5>
+<ol>
+<li>Abre el <em>bucket</em> y entra en la pestaña <strong>Propiedades</strong> (<em>Properties</em>).</li>
+<li>En el apartado <strong>Alojamiento de sitios web estáticos</strong> (<em>Static website hosting</em>), pulsa <strong>Editar</strong> y elige <strong>Habilitar</strong>.</li>
+<li>Indica el <strong>documento de índice</strong>, normalmente <code>index.html</code>, y, si quieres, un documento de error para cuando el fichero pedido no exista.</li>
+<li>Guarda los cambios. Al final de la pestaña <strong>Propiedades</strong> aparece el <strong><a href="#punto-de-enlace-web">punto de enlace web</a></strong> (<em>website endpoint</em>) del <em>bucket</em>.</li>
+</ol>
+<p>El punto de enlace web es la <strong>URL pública del sitio</strong>: la dirección que escribes en el navegador para ver la web alojada en el <em>bucket</em>. AWS la forma con el nombre del <em>bucket</em> y la región, por ejemplo <code>http://fotos-daw.s3-website-us-east-1.amazonaws.com</code>. Al abrirla, S3 devuelve el documento de índice, y, si pides un fichero que no existe, el documento de error.</p>
+<figure>
+<img alt="Consola de S3: Static website hosting activado y punto de enlace web del bucket" src="img/salvador/s3_21.png" width="800" />
+
+<figcaption>Alojamiento de web estática activado: el <em>bucket</em> obtiene un punto de enlace web propio de la región.</figcaption>
+</figure>
+<h5 id="que-puede-servir-y-que-no">Qué puede servir y qué no<a class="headerlink" href="#que-puede-servir-y-que-no" title="Permanent link">&para;</a></h5>
+<p>Este patrón encaja con el <em>front-end</em> de una SPA (<em>Single Page Application</em>, aplicación de una sola página) hecha con React o Vue. En una SPA, el navegador descarga una única página HTML junto con el JavaScript de la aplicación, y ese JavaScript cambia el contenido de la pantalla sin recargarla, pidiendo los datos a una API. Sin embargo, S3 solo entrega ficheros y no ejecuta código del servidor, lo que marca el límite de lo que puede alojar:</p>
+<table>
+<thead>
+<tr>
+<th>Parte de la aplicación</th>
+<th>¿Puede alojarse en S3?</th>
+<th>Dónde se aloja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Front-end</em> de una SPA (HTML, CSS, JavaScript)</td>
+<td>Sí, porque son ficheros estáticos.</td>
+<td>En un <em>bucket</em> de S3</td>
+</tr>
+<tr>
+<td>API de la aplicación</td>
+<td>No, porque necesita ejecutar código en el servidor.</td>
+<td>En EC2, un contenedor o API Gateway con Lambda, como en el <a href="../04-computo-serverless/tema4.html#ec2-lambda-y-contenedor-la-misma-api-tres-formas">Tema 4</a></td>
+</tr>
+<tr>
+<td>Gestor de contenidos (CMS, <em>Content Management System</em>) como WordPress</td>
+<td>No, porque genera cada página con PHP a partir de una base de datos MySQL.</td>
+<td>En una EC2, con la base de datos en la misma instancia o en RDS</td>
+</tr>
+</tbody>
+</table>
+<h5 id="para-pruebas-el-punto-de-enlace-en-un-proyecto-real-cloudfront">Para pruebas, el punto de enlace; en un proyecto real, CloudFront<a class="headerlink" href="#para-pruebas-el-punto-de-enlace-en-un-proyecto-real-cloudfront" title="Permanent link">&para;</a></h5>
+<p>El punto de enlace web tiene dos limitaciones: exige que el <em>bucket</em> permita la lectura pública, lo que obliga a desactivar el bloqueo de acceso público que se explica más abajo, en la <a href="#seguridad-en-s3-enlace-con-el-tema-2">seguridad de S3</a>, y solo sirve HTTP. Por eso se reserva para pruebas y prácticas, mientras que en un proyecto real el <em>front-end</em> se sirve con <a href="../03-redes-entrega-contenido/tema3.html#cloudfront">CloudFront</a>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Punto de enlace web de S3</th>
+<th>CloudFront delante del <em>bucket</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acceso al <em>bucket</em></td>
+<td>Público</td>
+<td>Privado: solo CloudFront puede leerlo</td>
+</tr>
+<tr>
+<td>Protocolo</td>
+<td>Solo HTTP</td>
+<td>HTTPS</td>
+</tr>
+<tr>
+<td>Caché cerca del usuario</td>
+<td>No</td>
+<td>Sí, en las ubicaciones perimetrales</td>
+</tr>
+<tr>
+<td>Uso adecuado</td>
+<td>Pruebas y prácticas</td>
+<td>Proyecto real</td>
+</tr>
+</tbody>
+</table>
+<h4 id="versionado-y-borrados">Versionado y borrados<a class="headerlink" href="#versionado-y-borrados" title="Permanent link">&para;</a></h4>
+<p>El <strong><a href="#versionado">versionado</a></strong> es una opción del <em>bucket</em> que conserva las versiones anteriores de cada objeto cuando lo sobrescribes o lo borras. Sirve para deshacer errores: si un script de despliegue sobrescribe <code>avatar/user-42.jpg</code> con un fichero vacío, o alguien borra la clave «para limpiar», la versión buena sigue guardada. Al borrar un objeto versionado, S3 no destruye nada, sino que añade un <strong>marcador de borrado</strong> (<em>delete marker</em>) que oculta el objeto y que se puede quitar para recuperarlo.</p>
+<figure>
+<img alt="Cuatro estados de la clave avatar/user-42.jpg: subida de v1, sobrescritura con v2, borrado con un marcador que oculta el objeto y recuperación al eliminar el marcador" src="img/diagramas/s3-versionado.svg" width="800" />
+
+<figcaption>Con el versionado, sobrescribir y borrar no destruyen la versión anterior.</figcaption>
+</figure>
+<h5 id="como-se-activa_1">Cómo se activa<a class="headerlink" href="#como-se-activa_1" title="Permanent link">&para;</a></h5>
+<p>El versionado viene desactivado y se activa en cada <em>bucket</em> por separado, desde la consola de S3:</p>
+<ol>
+<li>Abre el <em>bucket</em> y entra en la pestaña <strong>Propiedades</strong> (<em>Properties</em>).</li>
+<li>En el apartado <strong>Control de versiones de buckets</strong> (<em>Bucket Versioning</em>), pulsa <strong>Editar</strong>.</li>
+<li>Elige <strong>Habilitar</strong> y guarda los cambios.</li>
+</ol>
+<p>A partir de ese momento, cada objeto que subes o sobrescribes recibe un identificador de versión.</p>
+<div class="admonition note">
+<p class="admonition-title">Activar es para siempre</p>
+<p>Una vez activado, el versionado no se puede desactivar, solo <strong>suspender</strong>. Al suspenderlo, S3 deja de crear versiones nuevas, pero conserva las que ya existen.</p>
+</div>
+<h5 id="como-se-recupera-un-objeto">Cómo se recupera un objeto<a class="headerlink" href="#como-se-recupera-un-objeto" title="Permanent link">&para;</a></h5>
+<ol>
+<li>En la pestaña <strong>Objetos</strong> (<em>Objects</em>), activa el interruptor <strong>Mostrar versiones</strong> (<em>Show versions</em>). Verás todas las versiones de cada clave y los marcadores de borrado.</li>
+<li>Si el objeto <strong>se borró</strong>, elimina su marcador de borrado y el objeto vuelve a aparecer con su última versión.</li>
+<li>Si el objeto <strong>se sobrescribió</strong>, elimina la versión nueva y la anterior pasa a ser la versión actual.</li>
+</ol>
+<p>Ten en cuenta que eliminar una versión concreta, a diferencia de borrar el objeto, sí es definitivo.</p>
+<h5 id="cuanto-cuesta-y-como-se-limita">Cuánto cuesta y cómo se limita<a class="headerlink" href="#cuanto-cuesta-y-como-se-limita" title="Permanent link">&para;</a></h5>
+<p>Cada versión ocupa espacio y se factura hasta que se elimina. Si un script sobrescribe la misma foto cada día, el <em>bucket</em> acumula una versión nueva diaria aunque el número de objetos no cambie. Por eso el versionado se combina con una regla de ciclo de vida:</p>
+<ol>
+<li>En la pestaña <strong>Administración</strong> (<em>Management</em>), crea una regla de ciclo de vida.</li>
+<li>Elige la acción de eliminar permanentemente las versiones no actuales de los objetos.</li>
+<li>Indica los días que se conservan, por ejemplo 30, como en el ejemplo del proyecto DAW del apartado siguiente.</li>
+</ol>
+<p>En Foundations basta con que reconozcas el mecanismo y el equilibrio entre lo que ganas, la posibilidad de recuperar, y lo que pagas, el espacio de las versiones que se acumulan.</p>
+<h4 id="seguridad-en-s3-enlace-con-el-tema-2">Seguridad en S3 (enlace con el Tema 2)<a class="headerlink" href="#seguridad-en-s3-enlace-con-el-tema-2" title="Permanent link">&para;</a></h4>
+<p>Un <em>bucket</em> mal configurado es una de las causas más habituales de fugas de datos en la nube, y por eso AWS lo crea privado por defecto. Para mantenerlo protegido y, a la vez, poder mostrar sus objetos a quien corresponde, S3 ofrece cuatro mecanismos:</p>
+<table>
+<thead>
+<tr>
+<th>Mecanismo</th>
+<th>Qué resuelve</th>
+<th>Dónde se configura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block Public Access</td>
+<td>Impide que el <em>bucket</em> o sus objetos se hagan públicos.</td>
+<td>Pestaña <strong>Permisos</strong> del <em>bucket</em></td>
+</tr>
+<tr>
+<td>Política de <em>bucket</em></td>
+<td>Define quién puede hacer qué sobre el <em>bucket</em>.</td>
+<td>Pestaña <strong>Permisos</strong> del <em>bucket</em></td>
+</tr>
+<tr>
+<td>URL prefirmada</td>
+<td>Da acceso temporal a un objeto privado concreto.</td>
+<td>La genera la API con su rol de IAM</td>
+</tr>
+<tr>
+<td>Punto de enlace de VPC</td>
+<td>Lleva el tráfico de la VPC a S3 sin pasar por internet.</td>
+<td>En la VPC, sobre la tabla de rutas</td>
+</tr>
+</tbody>
+</table>
+<h5 id="block-public-access_1">Block Public Access<a class="headerlink" href="#block-public-access_1" title="Permanent link">&para;</a></h5>
+<p><strong><a href="#block-public-access">Block Public Access</a></strong> (bloqueo de acceso público) es un conjunto de opciones que impiden que el <em>bucket</em> o sus objetos se hagan públicos, aunque alguien lo intente con una política. Viene activado al crear el <em>bucket</em> y se consulta en la pestaña <strong>Permisos</strong> (<em>Permissions</em>), en el apartado <strong>Bloquear acceso público (configuración del bucket)</strong>.</p>
+<p>Si abres la URL de un objeto y recibes un error 403 con el bloqueo activado, no es un fallo del lab, sino la prueba de que la protección funciona.</p>
+<h5 id="politica-de-bucket_1">Política de bucket<a class="headerlink" href="#politica-de-bucket_1" title="Permanent link">&para;</a></h5>
+<p>La <strong><a href="#politica-de-bucket">política de bucket</a></strong> es un documento JSON (<em>JavaScript Object Notation</em>) asociado al <em>bucket</em> que permite o deniega acciones sobre él. Usa la misma sintaxis que las <a href="../02-seguridad-iam/tema2.html#politica">políticas de IAM</a> del Tema 2; la diferencia está en dónde se asigna:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Política de IAM</th>
+<th>Política de <em>bucket</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Se asigna a</td>
+<td>Una identidad: usuario o rol</td>
+<td>Un recurso: el <em>bucket</em></td>
+</tr>
+<tr>
+<td>Responde a</td>
+<td>¿Qué puede hacer esta identidad?</td>
+<td>¿Quién puede hacer qué sobre este <em>bucket</em>?</td>
+</tr>
+</tbody>
+</table>
+<p>AWS evalúa ambas a la vez y, como viste en el Tema 2, una denegación explícita siempre gana.</p>
+<h5 id="url-prefirmada_1">URL prefirmada<a class="headerlink" href="#url-prefirmada_1" title="Permanent link">&para;</a></h5>
+<p>¿Cómo muestras entonces una foto privada sin abrir el <em>bucket</em> al mundo? Con una <strong><a href="#url-prefirmada">URL prefirmada</a></strong> (<em>presigned URL</em>), un enlace firmado que da acceso a un único objeto durante un tiempo limitado:</p>
+<ol>
+<li>El navegador pide la foto a la API.</li>
+<li>La API, que tiene permisos sobre el <em>bucket</em> mediante su rol de IAM, genera un enlace firmado que caduca en el tiempo que ella fije, por ejemplo 15 minutos.</li>
+<li>El navegador descarga la foto directamente de S3 con ese enlace. Cuando caduca, S3 responde con un error 403.</li>
+</ol>
+<figure>
+<img alt="El navegador pide la foto a la API, la API devuelve una URL firmada con su rol de IAM y el navegador descarga la foto del bucket privado" src="img/diagramas/s3-url-prefirmada.svg" width="800" />
+
+<figcaption>La API firma el enlace; el <em>bucket</em> sigue siendo privado.</figcaption>
+</figure>
+<p>Cuando hay muchos usuarios, en lugar de URL prefirmadas se usa CloudFront con un origen privado, de modo que solo CloudFront puede leer el <em>bucket</em>.</p>
+<div class="admonition warning">
+<p class="admonition-title">No abras el <em>bucket</em> «para la demo»</p>
+<p>Hacer público el <em>bucket</em> para que una foto se vea durante una prueba o una presentación es un error, aunque sea de forma temporal. Cualquier persona que conozca la dirección puede descargar todos sus objetos, y los programas que rastrean internet en busca de <em>buckets</em> abiertos pueden copiarlos o indexarlos en buscadores. Este fallo es responsabilidad tuya y no de AWS, como se explica en el apartado <a href="../02-seguridad-iam/tema2.html#cuando-no-echar-la-culpa-a-aws">Cuándo NO echar la culpa a AWS</a> del Tema 2.</p>
+</div>
+<h5 id="punto-de-enlace-de-vpc">Punto de enlace de VPC<a class="headerlink" href="#punto-de-enlace-de-vpc" title="Permanent link">&para;</a></h5>
+<p>Una EC2 de una subred privada que quiere hablar con S3 sale, si no configuras nada más, por el NAT Gateway hacia internet, aunque S3 esté en la misma región. Esto tiene un coste, porque el NAT Gateway cobra por cada gigabyte que procesa. El <strong><a href="../03-redes-entrega-contenido/tema3.html#vpc-endpoint">punto de enlace de VPC</a></strong> (<em>VPC endpoint</em>) de tipo <em>gateway</em> para S3 lo evita: añade una ruta en la tabla de rutas de la subred y el tráfico hacia S3 viaja por la red de AWS, sin pasar por internet ni por el NAT. En Foundations basta con que reconozcas el concepto, que ya apareció en el Tema 3.</p>
+<figure>
+<img alt="EC2 en una subred privada que llega a S3 por un punto de enlace de VPC de tipo gateway, frente al camino por el NAT Gateway e internet" src="img/diagramas/s3-endpoint-vpc.svg" width="800" />
+
+<figcaption>Con un punto de enlace de tipo <em>gateway</em>, el tráfico hacia S3 no sale de la red de AWS.</figcaption>
+</figure>
+<p><strong>Ejemplo del proyecto DAW.</strong> El proyecto usa dos <em>buckets</em> privados, uno para las fotos que suben los usuarios y otro para los ficheros del <em>front-end</em>, y en cada uno se aplica una medida con un objetivo concreto:</p>
+<table>
+<thead>
+<tr>
+<th><em>Bucket</em></th>
+<th>Medida</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fotos</td>
+<td>Block Public Access activado</td>
+<td>Nadie puede leer ni listar las fotos desde fuera de la cuenta.</td>
+</tr>
+<tr>
+<td>Fotos</td>
+<td>Versionado activado</td>
+<td>Una foto borrada o sobrescrita por error se puede recuperar.</td>
+</tr>
+<tr>
+<td>Fotos</td>
+<td>Regla de ciclo de vida que elimina las versiones no actuales a los 30 días</td>
+<td>El versionado no acumula coste indefinidamente.</td>
+</tr>
+<tr>
+<td><em>Front-end</em></td>
+<td>Privado y servido por CloudFront</td>
+<td>Los usuarios reciben la web por HTTPS y solo CloudFront puede leer el <em>bucket</em>.</td>
+</tr>
+</tbody>
+</table>
+<p>La API es el único componente que accede al <em>bucket</em> de fotos, y lo hace así:</p>
+<ol>
+<li>Para <strong>subir</strong> una foto, usa los permisos de su rol de IAM, de modo que no hay claves de acceso escritas en el código.</li>
+<li>Para <strong>mostrarla</strong>, genera una URL prefirmada y se la entrega al navegador.</li>
+<li>El navegador <strong>descarga</strong> la foto directamente de S3 con esa URL, hasta que caduca.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Errores frecuentes</p>
+<ul>
+<li>Abrir el <em>bucket</em> a todo internet para la demo, en lugar de servir la foto con una URL prefirmada o con CloudFront.</li>
+<li>Montar S3 como si fuera el directorio de datos de MySQL o esperar de él los bloqueos de fichero de un disco.</li>
+<li>Tratar Glacier como un almacenamiento barato con acceso inmediato: recuperar un objeto archivado cuesta más y puede tardar horas.</li>
+<li>Activar el versionado sin ninguna regla de ciclo de vida, de modo que las versiones antiguas se acumulan y se facturan.</li>
+</ul>
+</div>
+<h3 id="amazon-ebs">Amazon EBS<a class="headerlink" href="#amazon-ebs" title="Permanent link">&para;</a></h3>
+<p><strong><a href="#ebs">Amazon EBS</a></strong> es el almacenamiento de bloques de EC2. Un <strong><a href="#volumen-ebs">volumen EBS</a></strong> es un disco virtual que se adjunta a una instancia y que el SO ve como un dispositivo más, igual que un disco SATA o NVMe en un servidor físico: puedes darle formato, montarlo y crear en él carpetas y ficheros. Como viste en el <a href="../04-computo-serverless/tema4.html#disco-ebs-frente-a-instance-store">Tema 4</a>, el disco raíz de cada EC2 es un volumen EBS, y en él se guardan el sistema operativo, cuyas actualizaciones de seguridad instalas tú, el entorno de ejecución (por ejemplo, Node.js o PHP) y el código de la aplicación.</p>
+<h4 id="caracteristicas-de-un-volumen">Características de un volumen<a class="headerlink" href="#caracteristicas-de-un-volumen" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Qué significa en la práctica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vive en <strong>una sola AZ</strong></td>
+<td>AWS lo replica dentro de esa AZ frente al fallo de un componente, y la instancia tiene que estar en la <strong>misma AZ</strong>: un volumen de <code>us-east-1b</code> no se puede adjuntar a una instancia de <code>us-east-1a</code>.</td>
+</tr>
+<tr>
+<td>Se adjunta a <strong>una instancia</strong> a la vez</td>
+<td>La opción <em>Multi-Attach</em> de algunos tipos queda fuera de este módulo.</td>
+</tr>
+<tr>
+<td>Se puede <strong>ampliar</strong>, pero no reducir</td>
+<td>La ampliación se hace sin detener la instancia.</td>
+</tr>
+<tr>
+<td>Se puede <strong>cifrar</strong></td>
+<td>El cifrado se elige al crear el volumen.</td>
+</tr>
+<tr>
+<td>Se paga por los <strong>GB aprovisionados</strong></td>
+<td>Se factura mientras el volumen exista, aunque nadie lo monte; un volumen suelto tras terminar una instancia sigue costando.</td>
+</tr>
+<tr>
+<td><strong><em>DeleteOnTermination</em></strong></td>
+<td>Detener la instancia conserva el volumen; terminarla lo borra solo si esta opción está activada, como ocurre por defecto con el volumen raíz.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="tipos-de-volumen">Tipos de volumen<a class="headerlink" href="#tipos-de-volumen" title="Permanent link">&para;</a></h4>
+<p>Los volúmenes se dividen en dos grupos. Los respaldados por SSD (<em>Solid State Drive</em>, unidad de estado sólido) están pensados para un gran número de lecturas y escrituras aleatorias, que se miden en <a href="#iops">IOPS</a> (<em>Input/Output Operations Per Second</em>, operaciones de entrada/salida por segundo). Los respaldados por HDD (<em>Hard Disk Drive</em>, disco duro) ofrecen un alto rendimiento en lecturas y escrituras secuenciales a menor precio.</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Disco</th>
+<th>Pensado para</th>
+<th>¿Sirve de disco de arranque?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="#gp3">gp3</a></strong></td>
+<td>SSD</td>
+<td>Propósito general; es el tipo por defecto en los labs y el adecuado para la mayoría de cargas.</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td><strong><a href="#io2">io2</a></strong></td>
+<td>SSD</td>
+<td>IOPS aprovisionadas para bases de datos exigentes.</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td><strong>st1</strong></td>
+<td>HDD</td>
+<td>Rendimiento secuencial, por ejemplo registros de gran tamaño.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>sc1</strong></td>
+<td>HDD</td>
+<td>Datos fríos al menor coste.</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img alt="Tipos de volumen EBS: SSD de propósito general y con IOPS aprovisionadas; HDD optimizado para rendimiento y HDD para datos fríos" src="img/salvador/s3_2.jpg" width="720" />
+
+<figcaption>Tipos de volumen EBS: SSD (gp3, io2) para el disco del sistema y las bases de datos; HDD (st1, sc1) para datos secuenciales o fríos.</figcaption>
+</figure>
+<h4 id="instantaneas">Instantáneas<a class="headerlink" href="#instantaneas" title="Permanent link">&para;</a></h4>
+<p>La <strong><a href="#instantanea">instantánea</a></strong> (<em>snapshot</em>) es una copia del volumen en un momento concreto. Tiene tres propiedades que conviene distinguir:</p>
+<ol>
+<li><strong>Se guarda en S3</strong>, de forma gestionada por AWS, aunque no la veas en tus <em>buckets</em>.</li>
+<li><strong>No depende de la AZ del volumen</strong>: a partir de ella puedes crear un volumen nuevo en cualquier AZ de la región, o copiarla a otra región.</li>
+<li><strong>Es incremental</strong>: la primera copia todo el volumen y las siguientes, solo los bloques que han cambiado, lo que reduce el coste de guardar varias.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Una instantánea no es un plan de copias de seguridad</p>
+<p>Si MySQL estaba a mitad de una escritura cuando hiciste la instantánea, la copia refleja ese estado a medias. Por eso, antes de una instantánea importante, conviene detener la escritura o la instancia. Para programar y centralizar las copias de varios servicios existe <strong><a href="#aws-backup">AWS Backup</a></strong>, que verás junto con el movimiento de datos.</p>
+</div>
+<h4 id="ebs-frente-a-instance-store">EBS frente a instance store<a class="headerlink" href="#ebs-frente-a-instance-store" title="Permanent link">&para;</a></h4>
+<p>El <strong><a href="#instance-store">instance store</a></strong> es un disco local del servidor físico donde corre la instancia, y solo lo ofrecen algunos tipos. Las diferencias con EBS deciden para qué sirve cada uno:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Volumen EBS</th>
+<th><em>Instance store</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dónde está</td>
+<td>En la red de la AZ</td>
+<td>En el servidor físico de la instancia</td>
+</tr>
+<tr>
+<td>Latencia</td>
+<td>Baja</td>
+<td>La más baja, porque no viaja por la red</td>
+</tr>
+<tr>
+<td>Al detener, hibernar o terminar la instancia</td>
+<td>Se conserva (salvo <em>DeleteOnTermination</em> al terminar)</td>
+<td>Se pierde, igual que si falla ese hardware</td>
+</tr>
+<tr>
+<td>Uso adecuado</td>
+<td>Disco del sistema y datos que deben persistir</td>
+<td>Cachés y datos temporales que se pueden regenerar</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ejemplo del proyecto DAW.</strong> Cada dato del proyecto se guarda donde no se pierde nada que no se pueda reconstruir:</p>
+<table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Dónde se guarda</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SO, Node.js y código de la API</td>
+<td>Disco raíz EBS de la EC2</td>
+<td>Se puede volver a desplegar en cualquier momento.</td>
+</tr>
+<tr>
+<td>Fotos de los usuarios</td>
+<td>S3</td>
+<td>No dependen de la instancia y las sirve la API con URL prefirmadas.</td>
+</tr>
+<tr>
+<td>Datos de la aplicación</td>
+<td>La base de datos del <a href="../06-bases-de-datos/tema6.html">Tema 6</a></td>
+<td>Necesitan consultas y transacciones.</td>
+</tr>
+<tr>
+<td>Registros de gran tamaño de esa máquina</td>
+<td>Un volumen gp3 extra en la misma AZ, con instantáneas periódicas</td>
+<td>Son propios de la instancia y conviene poder recuperarlos.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Examen CLF</th>
+<th>Clase DAW / empresa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un volumen EBS vive en una AZ y se adjunta a una instancia de esa misma AZ.</td>
+<td>En el lab creas el volumen en la AZ de la EC2 que vas a usar.</td>
+</tr>
+<tr>
+<td>La instantánea es una copia del volumen, no un plan completo de copias de la aplicación.</td>
+<td>Haz la instantánea con la aplicación en un estado coherente o asume el riesgo de datos a medias.</td>
+</tr>
+<tr>
+<td>El <em>instance store</em> es efímero.</td>
+<td>No uses el <em>instance store</em> como única copia de un entregable o de un volcado.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Errores frecuentes</p>
+<ul>
+<li>Crear el volumen en una AZ distinta de la de la instancia y no poder adjuntarlo.</li>
+<li>Dejar volúmenes e instantáneas sueltos al terminar el lab, que siguen facturando aunque nadie los use.</li>
+<li>Guardar en el <em>instance store</em> la única copia de un dato que no se puede regenerar.</li>
+</ul>
+</div>
+<h3 id="efs-fsx-y-movimiento-de-datos">EFS, FSx y movimiento de datos<a class="headerlink" href="#efs-fsx-y-movimiento-de-datos" title="Permanent link">&para;</a></h3>
+<h4 id="amazon-efs">Amazon EFS<a class="headerlink" href="#amazon-efs" title="Permanent link">&para;</a></h4>
+<p><strong><a href="#efs">Amazon EFS</a></strong> es el almacenamiento de archivos gestionado de AWS: un sistema de ficheros en red que las instancias Linux montan con el protocolo <strong><a href="#nfs">NFS</a></strong> (<em>Network File System</em>, sistema de ficheros en red), igual que montarías una carpeta compartida de un servidor de la red local. Sus dos rasgos principales son estos:</p>
+<ol>
+<li><strong>Es compartido</strong>: varias instancias pueden montar el mismo sistema de ficheros a la vez, incluso desde AZ distintas de la región, y todas ven los mismos ficheros.</li>
+<li><strong>Es elástico</strong>: crece y decrece según lo que guardas, sin reservar un tamaño fijo, y pagas por los gigabytes que usas.</li>
+</ol>
+<p>EFS encaja cuando la aplicación requiere una carpeta compartida con rutas y permisos de tipo Unix (POSIX), por ejemplo un CMS que escribe en su carpeta <code>uploads/</code> y que no puedes adaptar a S3. En cambio, no sustituye a S3 para servir objetos por HTTP a escala web, con CDN, URL y políticas de <em>bucket</em>.</p>
+<div class="admonition note">
+<p class="admonition-title">Puerto de NFS</p>
+<p>Como cualquier otro recurso de la VPC, el sistema de ficheros tiene su <em>security group</em>, que debe permitir el puerto de NFS (2049) desde el de las instancias.</p>
+</div>
+<p>Al igual que S3, EFS tiene clases de almacenamiento, de modo que los ficheros que nadie abre pueden pasar a una clase de acceso poco frecuente o de archivo, más barata de guardar y más cara de leer. La idea es la misma que viste con S3: cuanto menos se lee un dato, más barato conviene guardarlo.</p>
+<figure>
+<img alt="Tabla de precios de EFS: almacenamiento estándar, acceso poco frecuente y archivo por GB al mes, y cargos por lectura y escritura" src="img/salvador/s3_9.png" width="800" />
+
+<figcaption>Clases de EFS con precios orientativos por GB al mes; consulta los actuales en la página de precios de AWS.</figcaption>
+</figure>
+<h4 id="amazon-fsx">Amazon FSx<a class="headerlink" href="#amazon-fsx" title="Permanent link">&para;</a></h4>
+<p><strong><a href="#fsx">Amazon FSx</a></strong> agrupa sistemas de ficheros gestionados para cuando EFS no encaja, porque la carga necesita otro protocolo o un software concreto:</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FSx for Windows File Server</td>
+<td>Carpetas compartidas de Windows con el protocolo <strong><a href="#smb">SMB</a></strong> (<em>Server Message Block</em>) e integración con Active Directory.</td>
+</tr>
+<tr>
+<td>FSx for Lustre</td>
+<td>Alto rendimiento para cálculo intensivo.</td>
+</tr>
+<tr>
+<td>FSx for NetApp ONTAP y FSx for OpenZFS</td>
+<td>Los sistemas de ficheros de esos fabricantes, gestionados por AWS.</td>
+</tr>
+</tbody>
+</table>
+<p>En el CLF basta con reconocer el caso: «necesito un servidor de ficheros Windows en AWS» lleva a FSx, no a un EBS compartido configurado manualmente.</p>
+<h4 id="migracion-y-entornos-hibridos">Migración y entornos híbridos<a class="headerlink" href="#migracion-y-entornos-hibridos" title="Permanent link">&para;</a></h4>
+<p>Hasta ahora has visto dónde guardar los datos de una aplicación nueva. Sin embargo, una empresa que migra a AWS ya tiene sus datos, que pueden sumar decenas de terabytes, en su propio centro de proceso de datos (CPD), y necesita moverlos o mantenerlos conectados. Para esos escenarios, que forman parte del temario del CLF-C02, AWS ofrece estos servicios:</p>
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Qué hace</th>
+<th>Cuándo encaja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="#storage-gateway">Storage Gateway</a></strong></td>
+<td>Una máquina virtual instalada en el CPD presenta a los servidores locales una carpeta, un disco o una cinta virtual, mientras guarda los datos en AWS.</td>
+<td>La empresa sigue trabajando en sus instalaciones (<em>on-premises</em>), pero quiere llevar a la nube sus copias o sus ficheros.</td>
+</tr>
+<tr>
+<td><strong><a href="#datasync">DataSync</a></strong></td>
+<td>Automatiza y acelera la copia de datos por la red entre los almacenes locales y AWS (S3, EFS o FSx).</td>
+<td>Migraciones o sincronizaciones periódicas.</td>
+</tr>
+<tr>
+<td><strong><a href="#snow-family">Snow Family</a></strong></td>
+<td>Dispositivos físicos que AWS envía a la empresa, que esta llena en su CPD y devuelve por mensajería.</td>
+<td>Hay tantos datos que transferirlos por la red, incluso por una VPN (<em>Virtual Private Network</em>, red privada virtual), tardaría semanas.</td>
+</tr>
+<tr>
+<td><strong><a href="#aws-backup">AWS Backup</a></strong></td>
+<td>Centraliza y programa las copias de seguridad de varios servicios (EBS, EFS, RDS…) con políticas de retención.</td>
+<td>Sustituir las instantáneas manuales por copias programadas.</td>
+</tr>
+</tbody>
+</table>
+<p>AWS ha ido limitando los dispositivos de la Snow Family en favor de la transferencia por red, pero el concepto sigue apareciendo en el examen.</p>
+<p><strong>Ejemplo del proyecto DAW.</strong> En un proyecto de DAW sobre Linux y Node.js, S3 y EBS cubren las necesidades de almacenamiento, y EFS solo se añade si una aplicación heredada exige una carpeta compartida. FSx, Storage Gateway o la Snow Family aparecen cuando el cliente mantiene un entorno Windows o un CPD propio, como ocurre en empresas en las que puedes hacer la formación en empresa.</p>
+<div class="admonition warning">
+<p class="admonition-title">Errores frecuentes</p>
+<ul>
+<li>Usar EFS para servir las fotos de una web a los usuarios de internet, cuando S3 con CloudFront ofrece caché en ubicaciones perimetrales y un coste menor.</li>
+<li>Olvidar abrir el puerto de NFS en el <em>security group</em> del EFS y no poder montarlo desde las instancias.</li>
+<li>Elegir la Snow Family para unas decenas de gigabytes que se transfieren por la red en minutos.</li>
+</ul>
+</div>
+<h3 id="relacion-con-otros-temas">Relación con otros temas<a class="headerlink" href="#relacion-con-otros-temas" title="Permanent link">&para;</a></h3>
+<p>El almacenamiento se cruza con casi todo el módulo:</p>
+<table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Relación con el almacenamiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../02-seguridad-iam/tema2.html">Tema 2</a>: IAM</td>
+<td>Decide quién puede hacer <code>s3:GetObject</code> o adjuntar un volumen.</td>
+</tr>
+<tr>
+<td><a href="../03-redes-entrega-contenido/tema3.html">Tema 3</a>: redes y CloudFront</td>
+<td>S3 y CloudFront sirven el <em>front-end</em> y los ficheros estáticos.</td>
+</tr>
+<tr>
+<td><a href="../04-computo-serverless/tema4.html">Tema 4</a>: cómputo</td>
+<td>EBS nace con cada EC2 y comparte su AZ.</td>
+</tr>
+<tr>
+<td><a href="../06-bases-de-datos/tema6.html">Tema 6</a>: bases de datos</td>
+<td>No se sustituyen por un <em>bucket</em>, porque S3 guarda objetos completos y no transacciones SQL, aunque las bases de datos gestionadas usan EBS y S3 por debajo para sus discos y sus copias.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs">El lab del Módulo 7: Ejercicio de laboratorio 4 — Trabajo con EBS<a class="headerlink" href="#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs" title="Permanent link">&para;</a></h3>
+<p>En tu clase de <em>Cloud Foundations</em>, el lab del <strong>Módulo 7</strong> se llama <strong>Ejercicio de laboratorio 4 — Trabajo con EBS</strong>, y trabajas en la <strong>región que indique el lab</strong>. El hilo es de <strong>bloque</strong>, no de S3: creas un volumen, lo adjuntas a una EC2, le das formato, lo montas y, por último, creas una <strong>instantánea</strong> y restauras a partir de ella.</p>
+<figure>
+<img alt="Pasos del lab de EBS: crear el volumen en la AZ de la instancia, adjuntarlo, darle formato, montarlo y crear y restaurar una instantánea" src="img/diagramas/ebs-lab-flujo.svg" width="800" />
+
+<figcaption>Los cuatro primeros pasos ocurren dentro de una AZ; la instantánea, en cambio, se puede restaurar en cualquier AZ de la región.</figcaption>
+</figure>
+<p>Debajo de cada paso tienes el fragmento correspondiente de <a href="https://www.youtube.com/watch?v=PoHK1iBaVHI">AWS Storage EBS</a>, una clase grabada de Profe Santos Cloud (YouTube). Es de 2021, así que la consola tiene otro aspecto y usa volúmenes gp2 en lugar de gp3, pero los pasos son los mismos. Cada reproductor empieza y se detiene en el minuto del paso.</p>
+<p><strong>Paso 1. Crea el volumen</strong> en la <strong>misma AZ</strong> que la instancia; si eliges otra, el adjunto falla, porque el volumen EBS no cruza zonas. Para saber cuál es, consulta la columna <em>Availability Zone</em> de la instancia en la consola de EC2. Elige el tipo gp3, salvo que el enunciado indique otro, y el tamaño que fije el enunciado.</p>
+<figure>
+<img alt="Formulario de creación de un volumen EBS: tipo gp3, tamaño, IOPS, rendimiento, AZ, instantánea de origen, cifrado y etiqueta" src="img/salvador/s3_3.png" width="720" />
+
+<figcaption>Crear un volumen gp3: tipo, tamaño en GiB, IOPS, rendimiento y AZ, que debe coincidir con la de la instancia.</figcaption>
+</figure>
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=2940&end=3660" title="Paso 1, crear el volumen — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<p><strong>Paso 2. Adjunta</strong> (<em>attach</em>) el volumen a la instancia. AWS conecta el dispositivo, pero el sistema operativo aún no tiene en él un sistema de ficheros que pueda usar.</p>
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=3660&end=3780" title="Paso 2, adjuntar el volumen — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<p><strong>Paso 3. Da formato</strong> al volumen, es decir, crea en él el sistema de ficheros, y <strong>móntalo</strong> en una ruta del SO. Sin formato, el SO no puede guardar ficheros en el volumen; sin montaje, el dispositivo existe, pero no se usa en ninguna ruta. Crea un fichero de prueba para comprobar que el disco extra funciona aparte del disco raíz.</p>
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=4770&end=5120" title="Paso 3, formato y montaje — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<p><strong>Paso 4. Haz el montaje permanente.</strong> Un montaje hecho a mano se pierde al reiniciar la instancia; para que el volumen se monte solo en cada arranque, se añade una línea al fichero <code>/etc/fstab</code>.</p>
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=5120&end=5370" title="Paso 4, montaje permanente con fstab — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<p><strong>Paso 5. Crea una instantánea</strong> del volumen y <strong>restaura</strong> a partir de ella. La instantánea no se aplica sobre el volumen original, sino que a partir de ella se crea un volumen nuevo, que adjuntas y montas para comprobar que contiene los ficheros.</p>
+<iframe src="https://www.youtube-nocookie.com/embed/PoHK1iBaVHI?start=6440&end=6930" title="Paso 5, instantánea y volumen nuevo — AWS Storage EBS, Profe Santos Cloud" style="width:100%;max-width:640px;aspect-ratio:16/9;border:0;display:block;margin:0.6em auto 1.2em" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<p>La instantánea sirve para recuperar un punto en el tiempo si borras datos o para clonar el volumen. No sustituye un plan de copias de seguridad completo de la aplicación, pero en Foundations es la pieza que debes saber explicar.</p>
+<p>Respecto al diseño del proyecto de DAW (fotos en S3, disco de la máquina virtual en EBS y carpeta compartida en EFS), este lab practica de verdad EBS: AZ, formato, montaje e instantánea. Ahora bien, <strong>no</strong> sustituye el diseño de las subidas en S3, así que en el <code>.md</code> de <strong>PR501</strong> deja claro qué estilo de almacenamiento has practicado y por qué el volumen no es el sitio donde guardar las fotos de los usuarios si mañana hay dos instancias.</p>
+<hr />
+<h2 id="bloque-ampliacion-practitioner-clf-c02">Bloque Ampliación Practitioner (CLF-C02)<a class="headerlink" href="#bloque-ampliacion-practitioner-clf-c02" title="Permanent link">&para;</a></h2>
+<p>El examen premia elegir el <strong>estilo</strong> de almacenamiento (objeto, bloque o archivo) según cómo accede la aplicación, y no olvidar la <strong>salida de datos</strong> al estimar la factura. Para elegir el servicio, fíjate en lo que describe el enunciado:</p>
+<table>
+<thead>
+<tr>
+<th>Si el enunciado describe…</th>
+<th>La respuesta es…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compartir ficheros entre varias instancias Linux</td>
+<td>EFS</td>
+</tr>
+<tr>
+<td>Carpetas compartidas de Windows</td>
+<td>FSx for Windows File Server</td>
+</tr>
+<tr>
+<td>El disco de una instancia o una base de datos instalada en ella</td>
+<td>EBS</td>
+</tr>
+<tr>
+<td>Ficheros de usuario, copias o un <em>front-end</em> estático</td>
+<td>S3</td>
+</tr>
+<tr>
+<td>Datos que se leen una o dos veces al año y deben guardarse durante años</td>
+<td>Una clase de Glacier, a la que se llega con una regla de ciclo de vida</td>
+</tr>
+<tr>
+<td>Una migración masiva o un entorno híbrido</td>
+<td>Storage Gateway, DataSync o la Snow Family</td>
+</tr>
+</tbody>
+</table>
+<p>Ten en cuenta que Glacier es un conjunto de clases de archivo de S3, no un disco del sistema operativo, y que su coste de recuperación es parte de la respuesta. Del mismo modo, Storage Gateway, DataSync y la Snow Family no son la respuesta cuando solo hay que subir una foto desde la API.</p>
+<div class="admonition tip">
+<p class="admonition-title">Para el CLF</p>
+<p>S3 no sustituye al EBS del sistema operativo, y EFS no es lo mismo que el volumen de una sola máquina virtual. Si sirves un volumen alto de tráfico desde un <em>bucket</em> sin CDN, el coste que más crece es la salida de datos. Tienes ampliación y <strong>autocheck de certificación</strong> en <a href="../99-certificacion/certificacion.html#tema-5">Certificación § Tema 5</a>.</p>
+</div>
+<hr />
+<h2 id="videotutorial">Videotutorial<a class="headerlink" href="#videotutorial" title="Permanent link">&para;</a></h2>
+<p><strong>Principal (Foundations).</strong> <a href="https://www.youtube.com/watch?v=OkGNAHtVCq8">ATTA AWS Academy 02 S3</a> (~12 min).</p>
+<iframe src="https://www.youtube.com/embed/OkGNAHtVCq8" title="ATTA AWS Academy 02 S3 — Profe Santos Cloud" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<p>Vídeo: Profe Santos Cloud (YouTube). Muestra cómo se crea un <em>bucket</em>, se suben los ficheros de una web y se publica en tres pasos: activar el alojamiento de sitios web estáticos, desbloquear el acceso público y añadir una política de <em>bucket</em> que permite leer los objetos. Ten en cuenta que abrir el <em>bucket</em> solo es aceptable para practicar, como se explica en el apartado <a href="#web-estatica-en-s3">Web estática en S3</a>.</p>
+<p><strong>Para el lab de EBS.</strong> Los fragmentos de la clase grabada <a href="https://www.youtube.com/watch?v=PoHK1iBaVHI">AWS Storage EBS</a> (Profe Santos Cloud) están debajo de cada paso, en el apartado <a href="#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs">El lab del Módulo 7</a>.</p>
+<p><strong>Extra (opcional).</strong> <a href="https://www.youtube.com/watch?v=GMsD5XIfRLc">S3 Static Web</a> (~8 min), que muestra el alojamiento estático mínimo. Vídeo: Profe Santos Cloud (YouTube).</p>
+<p><strong>Extra.</strong> <a href="https://www.youtube.com/watch?v=HTmkUgp3XdY">S3 WebEstatica</a> (~20 min). Vídeo: Salva Serrano Pérez (YouTube). Además de publicar la web estática, activa el versionado, crea reglas de ciclo de vida para las versiones antiguas y configura la réplica del <em>bucket</em> en otra región.</p>
+<iframe src="https://www.youtube.com/embed/HTmkUgp3XdY" title="S3 WebEstatica — Salva Serrano Pérez" style="width:100%;max-width:840px;aspect-ratio:16/9;border:0;display:block;margin:0.8em auto" allow="accelerometer;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+
+<hr />
+<h2 id="actividad-practica">Actividad / práctica<a class="headerlink" href="#actividad-practica" title="Permanent link">&para;</a></h2>
+<h3 id="pr501-objetos-y-bloques">PR501 — Objetos y bloques<a class="headerlink" href="#pr501-objetos-y-bloques" title="Permanent link">&para;</a></h3>
+<ul>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.563 1.396a.95.95 0 0 0-.534.184c-.404.307-.501.9-.425 1.654.075.755.335 1.704.751 2.8.357.937.835 1.984 1.407 3.095-1.17.146-2.24.338-3.158.57-1.08.274-1.958.6-2.583.973C.397 11.045 0 11.484 0 12s.397.955 1.021 1.328c.55.33 1.308.618 2.217.87a1 1 0 0 0-.006.097c0 .485.365.887.82.887.368 0 .678-.26.784-.616q.89.171 1.898.297a31 31 0 0 0-1.408 3.067c-.421 1.093-.686 2.04-.765 2.795-.08.754.016 1.347.42 1.656.201.154.46.208.734.181s.572-.125.896-.287c.649-.323 1.407-.894 2.244-1.67.962-.89 2.026-2.058 3.118-3.421 1.086 1.37 2.146 2.543 3.103 3.439.834.78 1.588 1.355 2.235 1.682.323.163.62.265.894.293s.534-.025.736-.178c.405-.307.502-.9.426-1.654-.054-.54-.206-1.18-.437-1.9a.91.91 0 0 0 .343-.72.92.92 0 0 0-.238-.625.8.8 0 0 0-.701-.251c-.312-.75-.69-1.557-1.125-2.4a27 27 0 0 0 3.187-.575c1.08-.273 1.958-.597 2.583-.97.624-.374 1.021-.813 1.021-1.329s-.397-.957-1.021-1.33c-.625-.373-1.503-.696-2.583-.969a27 27 0 0 0-3.156-.568 31 31 0 0 0 1.406-3.063c.422-1.093.687-2.04.766-2.795.08-.754-.017-1.347-.42-1.656a.95.95 0 0 0-.531-.185 1.3 1.3 0 0 0-.203.004c-.274.026-.57.127-.895.289-.51.254-1.092.665-1.722 1.205a.8.8 0 0 0-.418-.123c-.456 0-.82.4-.82.886q0 .178.06.334a35 35 0 0 0-2.465 2.791c-1.086-1.37-2.146-2.543-3.103-3.439-.834-.78-1.588-1.355-2.235-1.682-.323-.163-.62-.265-.894-.293a1.3 1.3 0 0 0-.204-.006zm.021.385a1 1 0 0 1 .143.004c.205.02.462.105.757.254.592.298 1.33.855 2.147 1.62.955.893 2.022 2.077 3.119 3.466-.428.544-.859 1.12-1.29 1.72a42 42 0 0 0-3.29.235 31 31 0 0 1-1.453-3.184c-.409-1.075-.658-2.002-.729-2.7-.07-.7.05-1.136.276-1.307a.55.55 0 0 1 .32-.108m12.854.033a.55.55 0 0 1 .32.108c.225.172.343.61.27 1.308s-.33 1.624-.743 2.698a31 31 0 0 1-1.455 3.15 42 42 0 0 0-3.312-.234 49 49 0 0 0-1.274-1.717 35 35 0 0 1 2.436-2.772.78.78 0 0 0 .543.223c.456 0 .82-.401.82-.887a.94.94 0 0 0-.133-.484c.61-.519 1.163-.909 1.625-1.139.297-.147.555-.23.76-.25a1 1 0 0 1 .142-.004zm-6.442 5.622c.344.443.69.913 1.035 1.394q-.51-.012-1.031-.014-.532.001-1.05.014c.35-.481.699-.95 1.046-1.394M12 9.203q.668.001 1.314.02.398.563.793 1.154c.366.55.71 1.093 1.041 1.633a54 54 0 0 1-1.046 1.623q-.395.584-.791 1.138-.646.02-1.311.022-.684-.001-1.348-.022a53 53 0 0 1-.789-1.148 52 52 0 0 1-1.04-1.633 53 53 0 0 1 1.84-2.765q.658-.02 1.337-.022m-1.824.04q-.315.444-.625.905c-.334.496-.647.988-.953 1.477a47 47 0 0 1-1.239-2.178 41 41 0 0 1 2.817-.205zm3.625 0a41 41 0 0 1 2.838.202 47 47 0 0 1-1.264 2.198 53 53 0 0 0-1.574-2.4m3.248.251c1.213.146 2.317.34 3.252.576 1.057.268 1.907.587 2.478.928s.834.689.834.998-.263.655-.834.996c-.57.342-1.421.662-2.478.93-.943.239-2.056.433-3.281.58a47 47 0 0 0-1.416-2.492 47 47 0 0 0 1.445-2.516M6.95 9.496c.424.805.899 1.64 1.418 2.494a47 47 0 0 0-1.443 2.508 30 30 0 0 1-2.059-.318.9.9 0 0 0-.23-.508.8.8 0 0 0-.584-.262.8.8 0 0 0-.696.418c-.894-.247-1.63-.53-2.136-.832C.65 12.655.387 12.31.387 12s.263-.654.834-.996c.57-.342 1.421-.662 2.478-.93.935-.237 2.039-.431 3.252-.578zm4.34.8c-.576 0-1.041.5-1.041 1.112 0 .484.29.897.695 1.049v.063c0 .612.466 1.109 1.041 1.109.576 0 1.041-.497 1.041-1.11q0-.025-.002-.05c.424-.141.73-.565.73-1.063 0-.294-.107-.575-.302-.783a1.01 1.01 0 0 0-.738-.326 1 1 0 0 0-.711.3 1 1 0 0 0-.713-.3zm-2.695 2.061a51 51 0 0 0 1.572 2.397c-.99-.04-1.941-.108-2.832-.205q.573-1.067 1.26-2.192m6.779.02c.448.743.862 1.472 1.236 2.176a42 42 0 0 1-2.814.199q.313-.443.625-.902c.333-.495.647-.986.953-1.473m-8.23 2.537c1.033.117 2.141.198 3.304.236.427.6.854 1.179 1.278 1.723-1.103 1.382-2.176 2.561-3.135 3.45-.821.76-1.562 1.31-2.155 1.605-.296.147-.554.23-.76.25s-.35-.018-.462-.104c-.225-.172-.343-.61-.27-1.308s.329-1.624.742-2.698c.366-.948.861-2.018 1.458-3.154m9.656.004c.459.884.854 1.727 1.178 2.504a.91.91 0 0 0-.348.724c0 .486.364.887.82.887a1 1 0 0 0 .123-.01c.218.686.36 1.293.408 1.782.07.698-.05 1.135-.275 1.306-.113.086-.258.124-.463.104s-.462-.105-.758-.254c-.59-.298-1.329-.855-2.146-1.62-.955-.893-2.023-2.077-3.12-3.466.43-.545.862-1.123 1.294-1.725a42 42 0 0 0 3.287-.232m-3.776.246a49 49 0 0 1-1.05 1.4 49 49 0 0 1-1.04-1.398 47 47 0 0 0 2.09-.002"/></svg></span> <strong>PR501</strong>. (RA4 // a, c // <strong>PR 0–10</strong>). Completas el lab Academy del Módulo 7 (<strong>Ejercicio de laboratorio 4 — Trabajo con EBS</strong>) y explicas en el <code>.md</code> la diferencia entre el almacenamiento de <strong>bloques</strong>, que es lo que has montado, y el de <strong>objetos</strong>, que es donde irían las fotos de la API en un buen diseño.</li>
+</ul>
+<p><strong>Tareas:</strong> crea el volumen en la misma AZ que la instancia, adjúntalo, dale formato y móntalo; después crea y restaura una instantánea según el enunciado. En el desarrollo, explica la diferencia entre objeto y bloque y por qué las fotos de los usuarios no deberían vivir solo en ese volumen si mañana hay dos EC2. Al terminar, elimina los recursos del lab.</p>
+<p><strong>Vídeo de apoyo:</strong> cada paso del lab tiene su fragmento de vídeo en el apartado <a href="#el-lab-del-modulo-7-ejercicio-de-laboratorio-4-trabajo-con-ebs">El lab del Módulo 7</a>.</p>
+<p><strong>Entrega:</strong> según <a href="../index.html#entrega">Cómo entregar las prácticas</a>, un fichero <code>PR501.md</code> (o un ZIP con <code>img/</code> si hay capturas).</p>
+<p>Guía de apoyo (no sustituye el enunciado): <a href="../90-soluciones/pr/PR501.html">Soluciones · PR501</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Descripción</th>
+<th>Puntos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab EBS</td>
+<td>Volumen, attach, formato/montaje, instantánea</td>
+<td>0–4</td>
+</tr>
+<tr>
+<td>Concepto (objeto/bloque)</td>
+<td>Explicación coherente en el <code>.md</code></td>
+<td>0–3</td>
+</tr>
+<tr>
+<td>Limpieza</td>
+<td>Recursos de lab eliminados</td>
+<td>0–2</td>
+</tr>
+<tr>
+<td>Claridad</td>
+<td>Capturas con leyenda / <code>.md</code> ordenado</td>
+<td>0–1</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>/10</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="autocheck-del-tema">Autocheck del tema<a class="headerlink" href="#autocheck-del-tema" title="Permanent link">&para;</a></h2>
+<p>Comprueba lo que has aprendido sobre almacenamiento en este tema. Para el CLF-C02 tienes más preguntas en <a href="../99-certificacion/certificacion.html#tema-5">Certificación § Tema 5</a>.</p>
+<ol>
+<li>El disco del sistema operativo de una EC2 es…<br />
+   a) S3 Standard · b) <strong>EBS</strong> · c) Glacier Deep Archive</li>
+<li><strong>V/F.</strong> EFS puede montarse a la vez en varias EC2 de la misma región.</li>
+<li>Una foto que casi nadie abre en un año, ¿va mejor en una clase <strong>caliente</strong> o en una clase <strong>fría o de archivo</strong>?</li>
+<li><strong>V/F.</strong> Una instantánea de EBS solo existe en la AZ del volumen y no sirve para crear un volumen en otra AZ de la región.</li>
+<li>Empareja <strong>S3</strong>, <strong>EBS</strong> y <strong>salida de datos</strong> con: (a) objetos por API o HTTP · (b) volumen de bloque · (c) tráfico de salida que se factura.</li>
+</ol>
+<details>
+<summary>Soluciones</summary>
+<ol>
+<li>
+<p><strong>b</strong>, un volumen EBS.</p>
+</li>
+<li>
+<p><strong>Verdadero</strong>: varias instancias, incluso en AZ distintas, pueden montar el mismo sistema de ficheros EFS.</p>
+</li>
+<li>
+<p>En una clase <strong>fría o de archivo</strong>, como Standard-IA o Glacier, que es más barata de guardar; lo importante es la idea, no el precio exacto.</p>
+</li>
+<li>
+<p><strong>Falso</strong>: la instantánea se guarda en la región, no en la AZ, y permite crear un volumen nuevo en cualquier AZ de esa región.</p>
+</li>
+<li>
+<p><strong>S3</strong> encaja con (a), objetos por API o HTTP; <strong>EBS</strong>, con (b), el volumen de bloque; y la <strong>salida de datos</strong>, con (c), el tráfico de salida que se factura.</p>
+</li>
+</ol>
+</details>
+<hr />
+<h2 id="glosario">Glosario<a class="headerlink" href="#glosario" title="Permanent link">&para;</a></h2>
+<p><strong id="almacenamiento-de-objetos">almacenamiento de objetos</strong>
+Modelo en el que los ficheros se guardan como objetos completos (datos y metadatos) a los que se accede por API o HTTP, no como bloques de un disco montado. En AWS, el servicio principal es S3.</p>
+<p><strong id="almacenamiento-de-bloques">almacenamiento de bloques</strong>
+Modelo en el que el almacenamiento se presenta como un volumen que el sistema operativo monta como un disco. En EC2, el servicio es EBS.</p>
+<p><strong id="almacenamiento-de-archivos">almacenamiento de archivos</strong>
+Sistema de ficheros en red (NFS o SMB) que pueden montar una o varias instancias a la vez. En AWS se ofrece con EFS o con FSx, según el caso.</p>
+<p><strong id="s3">S3</strong>
+<em>Simple Storage Service</em> (servicio simple de almacenamiento): almacenamiento de objetos al que se accede por API o HTTP. Encaja con ficheros de usuario, copias de seguridad y front estático, pero no sustituye al disco del sistema de una máquina virtual.</p>
+<p><strong id="bucket">bucket</strong>
+Cubo o contenedor de objetos en S3. Se crea en una región y su nombre es único en todo AWS.</p>
+<p><strong id="objeto">objeto</strong>
+Unidad que se guarda en S3, formada por los datos y sus metadatos e identificada por una clave dentro del <em>bucket</em>.</p>
+<p><strong id="clave-s3">clave S3</strong>
+<em>Key</em>: identificador del objeto dentro del <em>bucket</em>, con forma de ruta lógica, por ejemplo <code>uploads/user-42/foto.jpg</code>.</p>
+<p><strong id="durabilidad">durabilidad</strong>
+Probabilidad de que un objeto guardado no se pierda. S3 está diseñado para once nueves (99,999999999 %); no debe confundirse con la disponibilidad, que es poder leerlo en un momento dado.</p>
+<p><strong id="clase-de-almacenamiento">clase de almacenamiento</strong>
+Nivel de S3 que equilibra la frecuencia de acceso, el coste de guardar y el coste o el tiempo de recuperar: Standard, Standard-IA, One Zone-IA, Intelligent-Tiering y Glacier, entre otras.</p>
+<p><strong id="s3-standard">S3 Standard</strong>
+Clase de acceso frecuente y la que se usa por defecto, adecuada para los objetos que la aplicación lee a diario.</p>
+<p><strong id="s3-standard-ia">S3 Standard-IA</strong>
+<em>Infrequent Access</em> (acceso poco frecuente): clase más barata para datos que se leen menos de una vez al mes, que cobra cada recuperación.</p>
+<p><strong id="s3-one-zone-ia">S3 One Zone-IA</strong>
+Clase de acceso poco frecuente que guarda los datos en una sola AZ; es más barata, pero solo conviene para datos que se pueden regenerar.</p>
+<p><strong id="s3-intelligent-tiering">S3 Intelligent-Tiering</strong>
+Clase que mueve automáticamente los objetos entre capas según su patrón de acceso, sin que tengas que decidir cada cambio.</p>
+<p><strong id="glacier">Glacier</strong>
+Conjunto de clases de archivo de S3 (Instant Retrieval, Flexible Retrieval y Deep Archive) para conservar datos durante años; cuanto más barata es la clase, más tarda o más cuesta recuperar.</p>
+<p><strong id="ciclo-de-vida">ciclo de vida</strong>
+<em>Lifecycle</em>: reglas que, pasado un tiempo, cambian los objetos y sus versiones de clase o los eliminan.</p>
+<p><strong id="versionado">versionado</strong>
+Función de S3 que conserva las versiones anteriores de un objeto cuando se sobrescribe o se borra; los borrados se registran con marcadores de borrado.</p>
+<p><strong id="url-prefirmada">URL prefirmada</strong>
+<em>Presigned URL</em>: enlace temporal y firmado que permite leer o escribir un objeto privado sin abrir el <em>bucket</em> al público.</p>
+<p><strong id="punto-de-enlace-web">punto de enlace web</strong>
+<em>Website endpoint</em>: URL pública que S3 asigna a un <em>bucket</em> con el alojamiento de sitios web estáticos activado, formada con el nombre del <em>bucket</em> y la región, por ejemplo <code>http://fotos-daw.s3-website-us-east-1.amazonaws.com</code>. Solo sirve HTTP y exige que el <em>bucket</em> permita la lectura pública.</p>
+<p><strong id="politica-de-bucket">política de bucket</strong>
+Documento JSON asociado al <em>bucket</em> que permite o deniega acciones sobre él; AWS lo evalúa junto con las políticas de IAM.</p>
+<p><strong id="block-public-access">Block Public Access</strong>
+Conjunto de controles que impiden el acceso público a un <em>bucket</em> o a toda la cuenta; con ellos activos, la URL pública de un objeto devuelve un error 403.</p>
+<p><strong id="ebs">EBS</strong>
+<em>Elastic Block Store</em> (almacenamiento de bloques elástico): volúmenes de bloque para instancias EC2, que se montan en el sistema operativo y viven en una sola AZ.</p>
+<p><strong id="volumen-ebs">volumen EBS</strong>
+Disco de bloque concreto, con su tamaño, su tipo y su AZ, que se adjunta a una instancia.</p>
+<p><strong id="gp3">gp3</strong>
+Tipo de volumen EBS en SSD de propósito general, el tipo por defecto en los labs y el adecuado para la mayoría de cargas.</p>
+<p><strong id="io2">io2</strong>
+Tipo de volumen EBS en SSD con IOPS aprovisionadas, pensado para cargas de disco exigentes como las bases de datos.</p>
+<p><strong id="iops">IOPS</strong>
+<em>Input/Output Operations Per Second</em> (operaciones de entrada/salida por segundo): medida del rendimiento de un disco.</p>
+<p><strong id="instantanea">instantánea</strong>
+<em>Snapshot</em>: copia incremental de un volumen EBS en un momento concreto, guardada en la región, a partir de la cual se restauran o se crean volúmenes nuevos.</p>
+<p><strong id="instance-store">instance store</strong>
+Disco local del servidor físico donde corre la instancia; es rápido, pero efímero, porque sus datos se pierden al detener, hibernar o terminar la instancia.</p>
+<p><strong id="efs">EFS</strong>
+<em>Elastic File System</em> (sistema de ficheros elástico): sistema de ficheros NFS gestionado que pueden montar a la vez varias instancias de la región.</p>
+<p><strong id="nfs">NFS</strong>
+<em>Network File System</em> (sistema de ficheros en red): protocolo con el que las instancias Linux montan EFS.</p>
+<p><strong id="fsx">FSx</strong>
+Familia de sistemas de ficheros gestionados (Windows File Server, Lustre, NetApp ONTAP y OpenZFS) para cargas que EFS no cubre.</p>
+<p><strong id="smb">SMB</strong>
+<em>Server Message Block</em>: protocolo de carpetas compartidas propio de los entornos Windows, que se usa con FSx for Windows File Server.</p>
+<p><strong id="aws-backup">AWS Backup</strong>
+Servicio que centraliza y programa las copias de seguridad de varios servicios de AWS, como EBS, EFS o RDS, con políticas de retención.</p>
+<p><strong id="storage-gateway">Storage Gateway</strong>
+Servicio híbrido que presenta almacenamiento de AWS (ficheros, volúmenes o cintas virtuales) a los servidores de las instalaciones propias de la empresa (<em>on-premises</em>).</p>
+<p><strong id="snow-family">Snow Family</strong>
+Dispositivos físicos de AWS para transferir grandes volúmenes de datos por envío, cuando la red no basta.</p>
+<p><strong id="datasync">DataSync</strong>
+Servicio que automatiza y acelera la copia de datos por la red entre los almacenes locales y AWS.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../04-computo-serverless/tema4.html" class="md-footer__link md-footer__link--prev" aria-label="Anterior: 4. Cómputo: EC2, Lambda y contenedores">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                4. Cómputo: EC2, Lambda y contenedores
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../06-bases-de-datos/tema6.html" class="md-footer__link md-footer__link--next" aria-label="Siguiente: 6. Bases de datos">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                6. Bases de datos
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      2026-2027 Francisco Javier Hernández Illán - <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">Licencia CC BY-NC-SA</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="mailto:<fj.hernandez@edu.gva.es>" target="_blank" rel="noopener" title="" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4l208 156a48 48 0 0 0 57.6 0l208-156c12.1-9.1 19.2-23.3 19.2-38.4 0-26.5-21.5-48-48-48zM0 196v188c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V196L313.6 344.8c-34.1 25.6-81.1 25.6-115.2 0z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/fjavier-hernandez-illan" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["header.autohide", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "content.code.annotate", "announce.dismiss", "toc.follow", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
